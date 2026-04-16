@@ -15,6 +15,8 @@ const SHORTCUTS: Group[] = [
     title: '笔记操作',
     items: [
       { keys: ['Ctrl', 'N'], description: '新建笔记' },
+      { keys: ['↑', '↓'], description: '在笔记列表中上下切换' },
+      { keys: ['Delete'], description: '删除当前笔记（焦点不在输入框时）' },
     ],
   },
   {

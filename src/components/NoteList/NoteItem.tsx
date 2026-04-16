@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import type { Note } from '../../types';
 
 interface Props {
@@ -9,8 +9,18 @@ interface Props {
 }
 
 function NoteItemImpl({ note, active, onSelect, onRequestDelete }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // 键盘导航切换笔记后，把活跃项滚入视口
+  useEffect(() => {
+    if (active) {
+      ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }, [active]);
+
   return (
     <div
+      ref={ref}
       onClick={() => onSelect(note.id)}
       className={`group cursor-pointer px-3 py-2 flex items-start justify-between gap-2 transition-colors rounded-md mx-1.5 my-0.5 ${
         active
