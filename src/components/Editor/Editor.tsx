@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useNotes } from '../../hooks/useNotes';
+import { useEditorTheme } from '../../hooks/useEditorTheme';
 import { exportAsMarkdown, exportAsPdf } from '../../utils/export';
 import { handleEditorKeyDown } from '../../utils/editorKeys';
 import { extractImageFile, fileToBase64, buildImageMarkdown } from '../../utils/imageUpload';
@@ -8,6 +9,7 @@ import { TagInput } from './TagInput';
 
 export function Editor() {
   const { currentNote, updateNote } = useNotes();
+  const { theme, themes, setEditorTheme } = useEditorTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   if (!currentNote) {
@@ -73,29 +75,40 @@ export function Editor() {
         onPaste={handlePaste}
         onDrop={handleDrop}
         placeholder="开始编写 Markdown...&#10;&#10;快捷键：Tab 缩进 | Ctrl+B 加粗 | Ctrl+I 斜体 | Ctrl+K 链接&#10;支持粘贴或拖拽图片"
-        className="flex-1 w-full p-3 text-sm font-mono resize-none bg-transparent focus:outline-none"
+        className={`flex-1 w-full p-3 text-sm resize-none focus:outline-none ${theme.bg} ${theme.text} ${theme.font}`}
         spellCheck={false}
       />
-      <div className="flex justify-end gap-3 px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
-        <button
-          onClick={() => exportAsMarkdown(currentNote)}
-          className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+      <div className="flex items-center justify-between px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
+        <select
+          value={theme.id}
+          onChange={(e) => setEditorTheme(e.target.value)}
+          className="text-xs bg-transparent border border-gray-300 dark:border-gray-600 rounded px-1.5 py-0.5 focus:outline-none"
         >
-          导出 .md
-        </button>
-        <button
-          onClick={() => {
-            const el = document.querySelector('.prose');
-            if (el) {
-              exportAsPdf(el as HTMLElement, currentNote.title);
-            } else {
-              toast('请先在预览区打开笔记', 'error');
-            }
-          }}
-          className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
-        >
-          导出 PDF
-        </button>
+          {themes.map((t) => (
+            <option key={t.id} value={t.id}>{t.label}</option>
+          ))}
+        </select>
+        <div className="flex gap-3">
+          <button
+            onClick={() => exportAsMarkdown(currentNote)}
+            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+          >
+            导出 .md
+          </button>
+          <button
+            onClick={() => {
+              const el = document.querySelector('.prose');
+              if (el) {
+                exportAsPdf(el as HTMLElement, currentNote.title);
+              } else {
+                toast('请先在预览区打开笔记', 'error');
+              }
+            }}
+            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+          >
+            导出 PDF
+          </button>
+        </div>
       </div>
     </div>
   );
