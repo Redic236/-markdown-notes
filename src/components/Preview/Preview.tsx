@@ -1,4 +1,4 @@
-import { useDeferredValue } from 'react';
+import { useDeferredValue, useMemo } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -8,17 +8,7 @@ import { useNotes } from '../../hooks/useNotes';
 import { useTheme } from '../../hooks/useTheme';
 import { usePreviewStyle } from '../../hooks/usePreviewStyle';
 import { TableOfContents } from './TableOfContents';
-
-function headingId(text: string): string {
-  return text.toLowerCase().replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-+|-+$/g, '');
-}
-
-function HeadingRenderer(Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
-  return function Heading({ children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
-    const id = headingId(String(children));
-    return <Tag id={id} {...props}>{children}</Tag>;
-  };
-}
+import { createHeadingIdResolver } from '../../utils/headingId';
 
 export function Preview() {
   const { currentNote } = useNotes();
@@ -39,8 +29,17 @@ export function Preview() {
 
   const codeStyle = theme === 'dark' ? oneDark : oneLight;
   const rawContent = currentNote.content || '_（空笔记）_';
-  // 打字时延迟渲染预览，大文档下保持输入跟手
   const content = useDeferredValue(rawContent);
+
+  // 每次内容变化生成一个新的 resolver —— 按 Markdown 源码顺序给标题分配去重 id
+  const resolveId = useMemo(() => createHeadingIdResolver(content), [content]);
+
+  const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') =>
+    function Heading({ children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
+      const text = typeof children === 'string' ? children : String(children);
+      const id = resolveId(text);
+      return <Tag id={id} {...props}>{children}</Tag>;
+    };
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -63,12 +62,12 @@ export function Preview() {
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
-            h1: HeadingRenderer('h1'),
-            h2: HeadingRenderer('h2'),
-            h3: HeadingRenderer('h3'),
-            h4: HeadingRenderer('h4'),
-            h5: HeadingRenderer('h5'),
-            h6: HeadingRenderer('h6'),
+            h1: heading('h1'),
+            h2: heading('h2'),
+            h3: heading('h3'),
+            h4: heading('h4'),
+            h5: heading('h5'),
+            h6: heading('h6'),
             code({ inline, className, children, ...props }: any) {
               const match = /language-(\w+)/.exec(className || '');
               const code = String(children).replace(/\n$/, '');

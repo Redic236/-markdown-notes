@@ -1,38 +1,8 @@
 import { useMemo } from 'react';
-
-interface TocItem {
-  level: number;
-  text: string;
-  id: string;
-}
+import { extractHeadings } from '../../utils/headingId';
 
 interface Props {
   content: string;
-}
-
-function extractHeadings(md: string): TocItem[] {
-  const lines = md.split('\n');
-  const headings: TocItem[] = [];
-  let inCodeBlock = false;
-
-  for (const line of lines) {
-    if (line.trimStart().startsWith('```')) {
-      inCodeBlock = !inCodeBlock;
-      continue;
-    }
-    if (inCodeBlock) continue;
-
-    const match = /^(#{1,6})\s+(.+)/.exec(line);
-    if (match) {
-      const text = match[2].trim();
-      const id = text
-        .toLowerCase()
-        .replace(/[^\w\u4e00-\u9fff]+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      headings.push({ level: match[1].length, text, id });
-    }
-  }
-  return headings;
 }
 
 export function TableOfContents({ content }: Props) {
@@ -48,9 +18,9 @@ export function TableOfContents({ content }: Props) {
         目录
       </div>
       <ul className="space-y-0.5 text-[11px] max-h-36 overflow-auto">
-        {headings.map((h, i) => (
+        {headings.map((h) => (
           <li
-            key={`${h.id}-${i}`}
+            key={h.id}
             style={{ paddingLeft: `${(h.level - minLevel) * 10}px` }}
           >
             <a
