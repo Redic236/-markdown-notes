@@ -2,12 +2,11 @@ import { useDeferredValue, useMemo } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useNotes } from '../../hooks/useNotes';
 import { useTheme } from '../../hooks/useTheme';
 import { usePreviewStyle } from '../../hooks/usePreviewStyle';
 import { TableOfContents } from './TableOfContents';
+import { CodeBlock } from './CodeBlock';
 import { createHeadingIdResolver } from '../../utils/headingId';
 
 export function Preview() {
@@ -27,11 +26,10 @@ export function Preview() {
     );
   }
 
-  const codeStyle = theme === 'dark' ? oneDark : oneLight;
   const rawContent = currentNote.content || '_（空笔记）_';
   const content = useDeferredValue(rawContent);
+  const isDark = theme === 'dark';
 
-  // 每次内容变化生成一个新的 resolver —— 按 Markdown 源码顺序给标题分配去重 id
   const resolveId = useMemo(() => createHeadingIdResolver(content), [content]);
 
   const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') =>
@@ -72,17 +70,7 @@ export function Preview() {
               const match = /language-(\w+)/.exec(className || '');
               const code = String(children).replace(/\n$/, '');
               if (!inline && match) {
-                return (
-                  <SyntaxHighlighter
-                    language={match[1]}
-                    style={codeStyle}
-                    PreTag="div"
-                    showLineNumbers
-                    customStyle={{ margin: '1em 0', borderRadius: '0.5rem', fontSize: '0.8em' }}
-                  >
-                    {code}
-                  </SyntaxHighlighter>
-                );
+                return <CodeBlock language={match[1]} isDark={isDark} code={code} />;
               }
               return <code className={className} {...props}>{children}</code>;
             },
