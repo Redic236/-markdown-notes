@@ -94,11 +94,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const notes = loadNotes().map((n) => ({
-      ...n,
-      tags: Array.isArray(n.tags) ? n.tags : [],
-    }));
-    dispatch({ type: 'LOAD_NOTES', payload: notes });
+    dispatch({ type: 'LOAD_NOTES', payload: loadNotes() });
   }, []);
 
   // Debounced LocalStorage 持久化 — 键盘连打时不触发逐字符写入

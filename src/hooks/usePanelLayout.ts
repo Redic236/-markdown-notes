@@ -27,7 +27,16 @@ function loadLayout(): PanelLayout {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_LAYOUT;
-    return { ...DEFAULT_LAYOUT, ...JSON.parse(raw) };
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return DEFAULT_LAYOUT;
+    const p = parsed as Partial<PanelLayout>;
+    return {
+      fileListWidth: typeof p.fileListWidth === 'number' && p.fileListWidth > 0 ? p.fileListWidth : DEFAULT_LAYOUT.fileListWidth,
+      editorRatio: typeof p.editorRatio === 'number' && p.editorRatio > 0 && p.editorRatio < 1 ? p.editorRatio : DEFAULT_LAYOUT.editorRatio,
+      fileListCollapsed: typeof p.fileListCollapsed === 'boolean' ? p.fileListCollapsed : DEFAULT_LAYOUT.fileListCollapsed,
+      editorCollapsed: typeof p.editorCollapsed === 'boolean' ? p.editorCollapsed : DEFAULT_LAYOUT.editorCollapsed,
+      previewCollapsed: typeof p.previewCollapsed === 'boolean' ? p.previewCollapsed : DEFAULT_LAYOUT.previewCollapsed,
+    };
   } catch {
     return DEFAULT_LAYOUT;
   }
