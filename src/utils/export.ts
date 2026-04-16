@@ -23,37 +23,82 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-export async function exportAsPdf(previewElement: HTMLElement, title: string): Promise<void> {
-  const html2canvas = (await import('html2canvas')).default;
-  const { jsPDF } = await import('jspdf');
-
-  const canvas = await html2canvas(previewElement, {
-    scale: 2,
-    useCORS: true,
-    logging: false,
-  });
-
-  const imgWidth = 190; // A4 width minus margins
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
-  const pdf = new jsPDF('p', 'mm', 'a4');
-
-  let remainingHeight = imgHeight;
-  let position = 10;
-  const pageHeight = 277; // A4 content height
-
-  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, position, imgWidth, imgHeight);
-  remainingHeight -= pageHeight;
-
-  while (remainingHeight > 0) {
-    position = -(imgHeight - remainingHeight) + 10;
-    pdf.addPage();
-    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, position, imgWidth, imgHeight);
-    remainingHeight -= pageHeight;
+/**
+ * 使用浏览器原生打印导出 PDF。
+ * 相比 html2canvas 的优势：
+ *   - 保留文字矢量，不是位图，体积小、可复制
+ *   - 不受 CSS oklch() / CSS 变量等现代特性限制
+ *   - 字体、颜色、代码高亮都能正确呈现
+ */
+export function exportAsPdf(previewElement: HTMLElement, title: string): void {
+  const safeTitle = escapeHtml(title || '无标题笔记');
+  const win = window.open('', '_blank', 'width=900,height=1000');
+  if (!win) {
+    alert('PDF 导出失败：请允许浏览器弹窗');
+    return;
   }
 
-  pdf.save(`${sanitizeFilename(title)}.pdf`);
+  // 收集当前页面的样式，注入到打印窗口以保留主题配色
+  const styles = Array.from(document.styleSheets)
+    .map((sheet) => {
+      try {
+        return Array.from(sheet.cssRules).map((r) => r.cssText).join('\n');
+      } catch {
+        // 跨域样式表拿不到规则，忽略
+        return '';
+      }
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  const html = `<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${safeTitle}</title>
+  <style>${styles}</style>
+  <style>
+    @page { size: A4; margin: 20mm; }
+    body { background: white !important; color: black !important; }
+    .pdf-body { max-width: 100%; padding: 0; }
+  </style>
+</head>
+<body>
+  <div class="pdf-body prose max-w-none">${previewElement.innerHTML}</div>
+</body>
+</html>`;
+
+  // 使用 Blob URL 替代已弃用的 document.write
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  win.location.href = url;
+
+  win.onload = () => {
+    setTimeout(() => {
+      win.focus();
+      win.print();
+      setTimeout(() => {
+        win.close();
+        URL.revokeObjectURL(url);
+      }, 500);
+    }, 200);
+  };
+}
+
+function escapeHtml(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[c] as string));
 }
 
 function sanitizeFilename(name: string): string {
-  return name.replace(/[<>:"/\\|?*]/g, '_').slice(0, 100) || 'untitled';
+  // Windows 保留名
+  const RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
+  const cleaned = name
+    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
+    .replace(/[. ]+$/, '') // 去除结尾的空格或点
+    .slice(0, 100)
+    .trim();
+  if (!cleaned || RESERVED.test(cleaned)) return 'untitled';
+  return cleaned;
 }
