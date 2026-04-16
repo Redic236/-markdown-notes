@@ -1,5 +1,6 @@
 import { useNotes } from '../../hooks/useNotes';
 import { exportAsMarkdown } from '../../utils/export';
+import { handleEditorKeyDown } from '../../utils/editorKeys';
 import { TagInput } from './TagInput';
 
 export function Editor() {
@@ -12,6 +13,10 @@ export function Editor() {
       </div>
     );
   }
+
+  const onContentChange = (content: string) => {
+    updateNote(currentNote.id, { content });
+  };
 
   return (
     <div className="h-full flex flex-col">
@@ -28,8 +33,9 @@ export function Editor() {
       />
       <textarea
         value={currentNote.content}
-        onChange={(e) => updateNote(currentNote.id, { content: e.target.value })}
-        placeholder="开始编写 Markdown..."
+        onChange={(e) => onContentChange(e.target.value)}
+        onKeyDown={(e) => handleEditorKeyDown(e, onContentChange)}
+        placeholder="开始编写 Markdown...&#10;&#10;快捷键：Tab 缩进 | Ctrl+B 加粗 | Ctrl+I 斜体 | Ctrl+K 链接"
         className="flex-1 w-full p-3 text-sm font-mono resize-none bg-transparent focus:outline-none"
         spellCheck={false}
       />
