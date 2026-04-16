@@ -4,6 +4,7 @@ import { Editor } from './components/Editor/Editor';
 import { NoteList } from './components/NoteList/NoteList';
 import { Preview } from './components/Preview/Preview';
 import { SearchBar } from './components/SearchBar/SearchBar';
+import { TagBar } from './components/TagBar/TagBar';
 import { useNotes } from './hooks/useNotes';
 
 type MobileTab = 'notes' | 'preview';
@@ -53,6 +54,7 @@ export default function App() {
           <div className="p-3 border-b border-gray-200">
             <SearchBar />
           </div>
+          <TagBar />
           <div className="h-1/3 md:h-1/2 overflow-auto border-b border-gray-200">
             <NoteList />
           </div>

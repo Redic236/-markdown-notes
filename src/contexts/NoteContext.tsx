@@ -9,6 +9,7 @@ const initialState: NoteState = {
   notes: [],
   currentNoteId: null,
   searchTerm: '',
+  activeTag: null,
 };
 
 function reducer(state: NoteState, action: NoteAction): NoteState {
@@ -22,7 +23,7 @@ function reducer(state: NoteState, action: NoteAction): NoteState {
         currentNoteId: action.payload.id,
       };
     case 'UPDATE_NOTE': {
-      const { id, title, content } = action.payload;
+      const { id, title, content, tags } = action.payload;
       const now = new Date().toISOString();
       return {
         ...state,
@@ -32,6 +33,7 @@ function reducer(state: NoteState, action: NoteAction): NoteState {
                 ...n,
                 title: title ?? n.title,
                 content: content ?? n.content,
+                tags: tags ?? n.tags,
                 updatedAt: now,
               }
             : n,
@@ -48,6 +50,8 @@ function reducer(state: NoteState, action: NoteAction): NoteState {
       return { ...state, currentNoteId: action.payload };
     case 'SET_SEARCH_TERM':
       return { ...state, searchTerm: action.payload };
+    case 'SET_ACTIVE_TAG':
+      return { ...state, activeTag: action.payload };
     default:
       return state;
   }
@@ -57,11 +61,13 @@ interface NoteContextValue {
   state: NoteState;
   currentNote: Note | null;
   filteredNotes: Note[];
+  allTags: string[];
   createNote: () => void;
-  updateNote: (id: string, patch: { title?: string; content?: string }) => void;
+  updateNote: (id: string, patch: { title?: string; content?: string; tags?: string[] }) => void;
   deleteNote: (id: string) => void;
   selectNote: (id: string | null) => void;
   setSearchTerm: (term: string) => void;
+  setActiveTag: (tag: string | null) => void;
 }
 
 export const NoteContext = createContext<NoteContextValue | null>(null);
@@ -70,7 +76,11 @@ export function NoteProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
-    dispatch({ type: 'LOAD_NOTES', payload: loadNotes() });
+    const notes = loadNotes().map((n) => ({
+      ...n,
+      tags: Array.isArray(n.tags) ? n.tags : [],
+    }));
+    dispatch({ type: 'LOAD_NOTES', payload: notes });
   }, []);
 
   const isInitialLoad = useRef(true);
@@ -94,6 +104,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       id: uuid(),
       title: '无标题笔记',
       content: '',
+      tags: [],
       createdAt: now,
       updatedAt: now,
     };
@@ -101,7 +112,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateNote = useCallback(
-    (id: string, patch: { title?: string; content?: string }) => {
+    (id: string, patch: { title?: string; content?: string; tags?: string[] }) => {
       dispatch({ type: 'UPDATE_NOTE', payload: { id, ...patch } });
     },
     [],
@@ -119,33 +130,47 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_SEARCH_TERM', payload: term });
   }, []);
 
+  const setActiveTag = useCallback((tag: string | null) => {
+    dispatch({ type: 'SET_ACTIVE_TAG', payload: tag });
+  }, []);
+
   const currentNote = useMemo(
     () => state.notes.find((n) => n.id === state.currentNoteId) ?? null,
     [state.notes, state.currentNoteId],
   );
+
+  const allTags = useMemo(() => {
+    const set = new Set<string>();
+    state.notes.forEach((n) => n.tags.forEach((t) => set.add(t)));
+    return [...set].sort();
+  }, [state.notes]);
 
   const filteredNotes = useMemo(() => {
     const term = state.searchTerm.trim().toLowerCase();
     const sorted = [...state.notes].sort((a, b) =>
       b.updatedAt.localeCompare(a.updatedAt),
     );
-    if (!term) return sorted;
-    return sorted.filter(
-      (n) =>
+    return sorted.filter((n) => {
+      const matchesSearch =
+        !term ||
         n.title.toLowerCase().includes(term) ||
-        n.content.toLowerCase().includes(term),
-    );
-  }, [state.notes, state.searchTerm]);
+        n.content.toLowerCase().includes(term);
+      const matchesTag = !state.activeTag || n.tags.includes(state.activeTag);
+      return matchesSearch && matchesTag;
+    });
+  }, [state.notes, state.searchTerm, state.activeTag]);
 
   const value: NoteContextValue = {
     state,
     currentNote,
     filteredNotes,
+    allTags,
     createNote,
     updateNote,
     deleteNote,
     selectNote,
     setSearchTerm,
+    setActiveTag,
   };
 
   return <NoteContext.Provider value={value}>{children}</NoteContext.Provider>;

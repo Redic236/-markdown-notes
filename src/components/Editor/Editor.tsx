@@ -1,4 +1,5 @@
 import { useNotes } from '../../hooks/useNotes';
+import { TagInput } from './TagInput';
 
 export function Editor() {
   const { currentNote, updateNote } = useNotes();
@@ -19,6 +20,10 @@ export function Editor() {
         onChange={(e) => updateNote(currentNote.id, { title: e.target.value })}
         placeholder="笔记标题"
         className="w-full px-3 py-2 text-base font-semibold border-b border-gray-200 focus:outline-none"
+      />
+      <TagInput
+        tags={currentNote.tags}
+        onChange={(tags) => updateNote(currentNote.id, { tags })}
       />
       <textarea
         value={currentNote.content}
