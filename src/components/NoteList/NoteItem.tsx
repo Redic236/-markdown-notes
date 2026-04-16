@@ -1,17 +1,18 @@
 import { memo, useEffect, useRef } from 'react';
 import type { Note } from '../../types';
+import { HighlightText } from '../common/HighlightText';
 
 interface Props {
   note: Note;
   active: boolean;
+  searchTerm: string;
   onSelect: (id: string) => void;
   onRequestDelete: (note: Note) => void;
 }
 
-function NoteItemImpl({ note, active, onSelect, onRequestDelete }: Props) {
+function NoteItemImpl({ note, active, searchTerm, onSelect, onRequestDelete }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
-  // 键盘导航切换笔记后，把活跃项滚入视口
   useEffect(() => {
     if (active) {
       ref.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -33,9 +34,11 @@ function NoteItemImpl({ note, active, onSelect, onRequestDelete }: Props) {
           <svg className="w-3 h-3 shrink-0 text-[var(--text-faint)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m2.25 0H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
           </svg>
-          <span className={`text-xs truncate ${active ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-secondary)]'}`}>
-            {note.title || '无标题笔记'}
-          </span>
+          <HighlightText
+            text={note.title || '无标题笔记'}
+            query={searchTerm}
+            className={`text-xs truncate ${active ? 'text-[var(--accent)] font-medium' : 'text-[var(--text-secondary)]'}`}
+          />
         </div>
         {note.tags.length > 0 && (
           <div className="flex gap-1 mt-1 pl-[18px]">
@@ -67,6 +70,7 @@ export const NoteItem = memo(NoteItemImpl, (prev, next) => {
   return (
     prev.active === next.active &&
     prev.note === next.note &&
+    prev.searchTerm === next.searchTerm &&
     prev.onSelect === next.onSelect &&
     prev.onRequestDelete === next.onRequestDelete
   );

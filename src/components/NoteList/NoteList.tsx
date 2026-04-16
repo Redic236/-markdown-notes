@@ -64,6 +64,7 @@ export function NoteList() {
             key={note.id}
             note={note}
             active={note.id === currentNote?.id}
+            searchTerm={searchTerm}
             onSelect={selectNote}
             onRequestDelete={setPendingDelete}
           />
