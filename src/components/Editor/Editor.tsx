@@ -84,11 +84,23 @@ export function Editor() {
     if (prefixes[action]) {
       const lineStart = value.lastIndexOf('\n', s - 1) + 1;
       const prefix = prefixes[action];
-      const next = value.slice(0, lineStart) + prefix + value.slice(lineStart);
+      // 已有任意标题或列表前缀 → 先剥除，再应用新前缀（若与当前相同则视为切换关闭）
+      const PREFIX_PATTERN = /^(#{1,6}\s+|-\s+|\*\s+|\d+\.\s+)/;
+      const existingMatch = PREFIX_PATTERN.exec(value.slice(lineStart));
+      const existingLen = existingMatch ? existingMatch[0].length : 0;
+      const existingPrefix = existingMatch ? existingMatch[0] : '';
+
+      const stripped = value.slice(0, lineStart) + value.slice(lineStart + existingLen);
+      // 切换：点击当前已有相同前缀时直接移除
+      const shouldToggleOff = existingPrefix === prefix;
+      const insertion = shouldToggleOff ? '' : prefix;
+      const next = stripped.slice(0, lineStart) + insertion + stripped.slice(lineStart);
+
       onContentChange(next);
+      const delta = insertion.length - existingLen;
       requestAnimationFrame(() => {
-        ta.selectionStart = s + prefix.length;
-        ta.selectionEnd = e + prefix.length;
+        ta.selectionStart = Math.max(lineStart, s + delta);
+        ta.selectionEnd = Math.max(lineStart, e + delta);
         ta.focus();
       });
     }
