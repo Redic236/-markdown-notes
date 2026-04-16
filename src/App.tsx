@@ -3,13 +3,16 @@ import { Button } from './components/common/Button';
 import { ResizeHandle } from './components/common/ResizeHandle';
 import { Editor } from './components/Editor/Editor';
 import { IconSidebar } from './components/IconSidebar/IconSidebar';
+import { ModeSwitch } from './components/ModeSwitch/ModeSwitch';
 import { NoteList } from './components/NoteList/NoteList';
 import { Preview } from './components/Preview/Preview';
 import { SearchBar } from './components/SearchBar/SearchBar';
+import { ShortcutHelp } from './components/ShortcutHelp/ShortcutHelp';
 import { TagBar } from './components/TagBar/TagBar';
 import { useNotes } from './hooks/useNotes';
 import { useTheme } from './hooks/useTheme';
 import { usePanelLayout } from './hooks/usePanelLayout';
+import { useViewMode } from './hooks/useViewMode';
 import { exportAllAsJson } from './utils/export';
 
 type MobileTab = 'notes' | 'editor' | 'preview';
@@ -29,7 +32,9 @@ export default function App() {
   } = usePanelLayout();
   const [mobileTab, setMobileTab] = useState<MobileTab>('notes');
   const [sidebarPanel, setSidebarPanel] = useState<SidebarPanel>('notes');
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const mainRef = useRef<HTMLDivElement>(null);
+  const { mode, setMode } = useViewMode({ layout, toggleEditor, togglePreview });
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -37,12 +42,16 @@ export default function App() {
       if (mod && e.key === 'n') { e.preventDefault(); createNote(); }
       if (mod && e.key === 'd') { e.preventDefault(); toggleTheme(); }
       if (mod && e.key === '\\') { e.preventDefault(); toggleFileList(); }
+      if (mod && e.key === '/') { e.preventDefault(); setShortcutsOpen((v) => !v); }
       if (mod && e.shiftKey && e.key === 'E') { e.preventDefault(); toggleEditor(); }
       if (mod && e.shiftKey && e.key === 'P') { e.preventDefault(); togglePreview(); }
+      if (mod && e.shiftKey && e.code === 'Digit1') { e.preventDefault(); setMode('edit'); }
+      if (mod && e.shiftKey && e.code === 'Digit2') { e.preventDefault(); setMode('split'); }
+      if (mod && e.shiftKey && e.code === 'Digit3') { e.preventDefault(); setMode('read'); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [createNote, toggleTheme, toggleFileList, toggleEditor, togglePreview]);
+  }, [createNote, toggleTheme, toggleFileList, toggleEditor, togglePreview, setMode]);
 
   const handleFileListDrag = (deltaPx: number) => {
     setFileListWidth(layout.fileListWidth + deltaPx);
@@ -65,6 +74,7 @@ export default function App() {
         }}
         onCreateNote={createNote}
         onToggleTheme={toggleTheme}
+        onShowShortcuts={() => setShortcutsOpen(true)}
       />
 
       {/* ── File panel (desktop) ── */}
@@ -185,8 +195,15 @@ export default function App() {
         </div>
       </div>
 
-      {/* ── Main area (desktop): Editor + Preview ── */}
-      <div ref={mainRef} className="hidden md:flex flex-1 overflow-hidden">
+      {/* ── Main area (desktop): top bar + Editor + Preview ── */}
+      <div className="hidden md:flex flex-col flex-1 overflow-hidden">
+        <div
+          className="flex items-center justify-end gap-2 px-3 py-1.5 border-b shrink-0"
+          style={{ borderColor: 'var(--border)', background: 'var(--bg-surface)' }}
+        >
+          <ModeSwitch mode={mode} onChange={setMode} />
+        </div>
+      <div ref={mainRef} className="flex flex-1 overflow-hidden">
         {/* Expand button when editor collapsed */}
         {layout.editorCollapsed && (
           <button
@@ -273,7 +290,10 @@ export default function App() {
             </svg>
           </button>
         )}
+        </div>
       </div>
+
+      <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
     </div>
   );
 }
