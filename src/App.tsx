@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from './components/common/Button';
+import { ResizeHandle } from './components/common/ResizeHandle';
 import { Editor } from './components/Editor/Editor';
 import { IconSidebar } from './components/IconSidebar/IconSidebar';
 import { NoteList } from './components/NoteList/NoteList';
@@ -8,6 +9,7 @@ import { SearchBar } from './components/SearchBar/SearchBar';
 import { TagBar } from './components/TagBar/TagBar';
 import { useNotes } from './hooks/useNotes';
 import { useTheme } from './hooks/useTheme';
+import { usePanelLayout } from './hooks/usePanelLayout';
 import { exportAllAsJson } from './utils/export';
 
 type MobileTab = 'notes' | 'editor' | 'preview';
@@ -16,70 +18,126 @@ type SidebarPanel = 'notes' | 'search';
 export default function App() {
   const { createNote, state } = useNotes();
   const { toggleTheme } = useTheme();
+  const {
+    layout,
+    setFileListWidth,
+    setEditorRatio,
+    toggleFileList,
+    togglePreview,
+  } = usePanelLayout();
   const [mobileTab, setMobileTab] = useState<MobileTab>('notes');
   const [sidebarPanel, setSidebarPanel] = useState<SidebarPanel>('notes');
+  const mainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key === 'n') { e.preventDefault(); createNote(); }
       if (mod && e.key === 'd') { e.preventDefault(); toggleTheme(); }
+      if (mod && e.key === '\\') { e.preventDefault(); toggleFileList(); }
+      if (mod && e.shiftKey && e.key === 'P') { e.preventDefault(); togglePreview(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [createNote, toggleTheme]);
+  }, [createNote, toggleTheme, toggleFileList, togglePreview]);
+
+  const handleFileListDrag = (deltaPx: number) => {
+    setFileListWidth(layout.fileListWidth + deltaPx);
+  };
+
+  const handleEditorDrag = (deltaPx: number) => {
+    const mainWidth = mainRef.current?.offsetWidth ?? 0;
+    if (mainWidth <= 0) return;
+    setEditorRatio(layout.editorRatio + deltaPx / mainWidth);
+  };
 
   return (
     <div className="h-screen flex" style={{ background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
       {/* ── Icon sidebar (desktop) ── */}
       <IconSidebar
         activePanel={sidebarPanel}
-        onPanelChange={setSidebarPanel}
+        onPanelChange={(p) => {
+          setSidebarPanel(p);
+          if (layout.fileListCollapsed) toggleFileList();
+        }}
         onCreateNote={createNote}
         onToggleTheme={toggleTheme}
       />
 
       {/* ── File panel (desktop) ── */}
-      <aside
-        className="hidden md:flex flex-col w-56 shrink-0 border-r overflow-hidden"
-        style={{ background: 'var(--bg-sidebar)', borderColor: 'var(--border)' }}
-      >
-        <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: 'var(--border)' }}>
-          <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wide">
-            {sidebarPanel === 'notes' ? '笔记' : '搜索'}
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => exportAllAsJson(state.notes)}
-              title="备份全部笔记"
-              className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
-            >
-              <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-              </svg>
-            </button>
-            <button
-              onClick={createNote}
-              title="新建笔记 (Ctrl+N)"
-              className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors"
-            >
-              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-              </svg>
-            </button>
-          </div>
-        </div>
+      {!layout.fileListCollapsed && (
+        <>
+          <aside
+            className="hidden md:flex flex-col shrink-0 overflow-hidden"
+            style={{
+              width: layout.fileListWidth,
+              background: 'var(--bg-sidebar)',
+            }}
+          >
+            <div className="flex items-center justify-between px-3 py-2 border-b" style={{ borderColor: 'var(--border)' }}>
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wide">
+                {sidebarPanel === 'notes' ? '笔记' : '搜索'}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={toggleFileList}
+                  title="折叠侧栏 (Ctrl+\)"
+                  className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                  </svg>
+                </button>
+                <button
+                  onClick={() => exportAllAsJson(state.notes)}
+                  title="备份全部笔记"
+                  className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                  </svg>
+                </button>
+                <button
+                  onClick={createNote}
+                  title="新建笔记 (Ctrl+N)"
+                  className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                  </svg>
+                </button>
+              </div>
+            </div>
 
-        {sidebarPanel === 'search' && (
-          <div className="p-2 border-b" style={{ borderColor: 'var(--border)' }}>
-            <SearchBar />
+            {sidebarPanel === 'search' && (
+              <div className="p-2 border-b" style={{ borderColor: 'var(--border)' }}>
+                <SearchBar />
+              </div>
+            )}
+            <TagBar />
+            <div className="flex-1 overflow-auto">
+              <NoteList />
+            </div>
+          </aside>
+          <div className="hidden md:block">
+            <ResizeHandle onDrag={handleFileListDrag} />
           </div>
-        )}
-        <TagBar />
-        <div className="flex-1 overflow-auto">
-          <NoteList />
-        </div>
-      </aside>
+        </>
+      )}
+
+      {/* ── Expand button when file panel collapsed ── */}
+      {layout.fileListCollapsed && (
+        <button
+          onClick={toggleFileList}
+          title="展开侧栏 (Ctrl+\)"
+          className="hidden md:flex items-center justify-center w-5 h-full text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors border-r"
+          style={{ borderColor: 'var(--border)' }}
+        >
+          <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+          </svg>
+        </button>
+      )}
 
       {/* ── Mobile tabs ── */}
       <div className="md:hidden flex flex-col flex-1">
@@ -125,19 +183,58 @@ export default function App() {
       </div>
 
       {/* ── Main area (desktop): Editor + Preview ── */}
-      <div className="hidden md:flex flex-1 overflow-hidden">
+      <div ref={mainRef} className="hidden md:flex flex-1 overflow-hidden">
         {/* Editor pane */}
         <section
-          className="w-1/2 flex flex-col border-r overflow-hidden"
-          style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}
+          className="flex flex-col overflow-hidden"
+          style={{
+            flexBasis: layout.previewCollapsed ? '100%' : `${layout.editorRatio * 100}%`,
+            background: 'var(--bg-surface)',
+          }}
         >
           <Editor />
         </section>
 
-        {/* Preview pane */}
-        <section className="w-1/2 flex flex-col overflow-hidden" style={{ background: 'var(--bg-surface)' }}>
-          <Preview />
-        </section>
+        {!layout.previewCollapsed && (
+          <>
+            <ResizeHandle onDrag={handleEditorDrag} />
+            <section
+              className="flex flex-col overflow-hidden"
+              style={{
+                flexBasis: `${(1 - layout.editorRatio) * 100}%`,
+                background: 'var(--bg-surface)',
+              }}
+            >
+              <div className="flex justify-end px-2 py-1 border-b" style={{ borderColor: 'var(--border)' }}>
+                <button
+                  onClick={togglePreview}
+                  title="折叠预览 (Ctrl+Shift+P)"
+                  className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
+                >
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                  </svg>
+                </button>
+              </div>
+              <div className="flex-1 overflow-hidden">
+                <Preview />
+              </div>
+            </section>
+          </>
+        )}
+
+        {layout.previewCollapsed && (
+          <button
+            onClick={togglePreview}
+            title="展开预览 (Ctrl+Shift+P)"
+            className="hidden md:flex items-center justify-center w-5 h-full text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors border-l"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+        )}
       </div>
     </div>
   );
