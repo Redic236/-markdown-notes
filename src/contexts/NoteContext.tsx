@@ -75,6 +75,7 @@ interface NoteContextValue {
   filteredNotes: Note[];
   allTags: string[];
   saveStatus: SaveStatus;
+  focusTitleToken: number;
   createNote: () => void;
   updateNote: (id: string, patch: { title?: string; content?: string; tags?: string[] }) => void;
   deleteNote: (id: string) => void;
@@ -88,6 +89,7 @@ export const NoteContext = createContext<NoteContextValue | null>(null);
 export function NoteProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const [focusTitleToken, setFocusTitleToken] = useState(0);
   const isInitialLoad = useRef(true);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -150,6 +152,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       updatedAt: now,
     };
     dispatch({ type: 'ADD_NOTE', payload: note });
+    setFocusTitleToken((t) => t + 1);
   }, []);
 
   const updateNote = useCallback(
@@ -208,6 +211,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       filteredNotes,
       allTags,
       saveStatus,
+      focusTitleToken,
       createNote,
       updateNote,
       deleteNote,
@@ -221,6 +225,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       filteredNotes,
       allTags,
       saveStatus,
+      focusTitleToken,
       createNote,
       updateNote,
       deleteNote,

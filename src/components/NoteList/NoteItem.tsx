@@ -5,10 +5,10 @@ interface Props {
   note: Note;
   active: boolean;
   onSelect: (id: string) => void;
-  onDelete: (id: string) => void;
+  onRequestDelete: (note: Note) => void;
 }
 
-function NoteItemImpl({ note, active, onSelect, onDelete }: Props) {
+function NoteItemImpl({ note, active, onSelect, onRequestDelete }: Props) {
   return (
     <div
       onClick={() => onSelect(note.id)}
@@ -40,9 +40,7 @@ function NoteItemImpl({ note, active, onSelect, onDelete }: Props) {
       <button
         onClick={(e) => {
           e.stopPropagation();
-          if (confirm(`确定要删除笔记「${note.title || '无标题'}」吗？`)) {
-            onDelete(note.id);
-          }
+          onRequestDelete(note);
         }}
         title="删除笔记"
         className="opacity-0 group-hover:opacity-100 text-[var(--text-tertiary)] hover:text-[var(--danger)] transition-all mt-0.5 p-1 -m-1 rounded hover:bg-[var(--danger)]/10"
@@ -60,6 +58,6 @@ export const NoteItem = memo(NoteItemImpl, (prev, next) => {
     prev.active === next.active &&
     prev.note === next.note &&
     prev.onSelect === next.onSelect &&
-    prev.onDelete === next.onDelete
+    prev.onRequestDelete === next.onRequestDelete
   );
 });

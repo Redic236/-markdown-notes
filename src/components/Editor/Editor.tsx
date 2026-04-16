@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNotes } from '../../hooks/useNotes';
 import { useEditorTheme } from '../../hooks/useEditorTheme';
 import { exportAsMarkdown, exportAsPdf } from '../../utils/export';
@@ -9,9 +9,19 @@ import { TagInput } from './TagInput';
 import { Toolbar } from './Toolbar';
 
 export function Editor() {
-  const { currentNote, updateNote, saveStatus } = useNotes();
+  const { currentNote, updateNote, saveStatus, focusTitleToken } = useNotes();
   const { theme, themes, setEditorTheme } = useEditorTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+
+  // 新建笔记后自动聚焦并全选标题，便于立即输入
+  useEffect(() => {
+    if (focusTitleToken === 0) return;
+    const input = titleRef.current;
+    if (!input) return;
+    input.focus();
+    input.select();
+  }, [focusTitleToken]);
 
   if (!currentNote) {
     return (
@@ -117,6 +127,7 @@ export function Editor() {
   return (
     <div className="h-full flex flex-col">
       <input
+        ref={titleRef}
         type="text"
         value={currentNote.title}
         onChange={(e) => updateNote(currentNote.id, { title: e.target.value })}
