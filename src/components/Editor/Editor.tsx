@@ -1,0 +1,32 @@
+import { useNotes } from '../../hooks/useNotes';
+
+export function Editor() {
+  const { currentNote, updateNote } = useNotes();
+
+  if (!currentNote) {
+    return (
+      <div className="h-full flex items-center justify-center text-sm text-gray-400">
+        从左上角列表选择一条笔记，或点击 + 新建
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-full flex flex-col">
+      <input
+        type="text"
+        value={currentNote.title}
+        onChange={(e) => updateNote(currentNote.id, { title: e.target.value })}
+        placeholder="笔记标题"
+        className="w-full px-3 py-2 text-base font-semibold border-b border-gray-200 focus:outline-none"
+      />
+      <textarea
+        value={currentNote.content}
+        onChange={(e) => updateNote(currentNote.id, { content: e.target.value })}
+        placeholder="开始编写 Markdown..."
+        className="flex-1 w-full p-3 text-sm font-mono resize-none focus:outline-none"
+        spellCheck={false}
+      />
+    </div>
+  );
+}
