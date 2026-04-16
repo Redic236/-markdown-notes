@@ -1,8 +1,9 @@
-import { createContext, useCallback, useEffect, useMemo, useReducer } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { v4 as uuid } from 'uuid';
 import type { Note, NoteAction, NoteState } from '../types';
 import { loadNotes, saveNotes } from '../utils/storage';
+import { toast } from '../components/common/Toast';
 
 const initialState: NoteState = {
   notes: [],
@@ -72,8 +73,19 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'LOAD_NOTES', payload: loadNotes() });
   }, []);
 
+  const isInitialLoad = useRef(true);
+
   useEffect(() => {
-    saveNotes(state.notes);
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      return;
+    }
+    try {
+      saveNotes(state.notes);
+      toast('已自动保存', 'success');
+    } catch {
+      toast('保存失败：LocalStorage 可能已满', 'error');
+    }
   }, [state.notes]);
 
   const createNote = useCallback(() => {
