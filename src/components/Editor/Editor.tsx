@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useNotes } from '../../hooks/useNotes';
 import { useEditorTheme } from '../../hooks/useEditorTheme';
+import { useScrollMemory } from '../../hooks/useScrollMemory';
 import { exportAsMarkdown, exportAsPdf } from '../../utils/export';
 import { handleEditorKeyDown } from '../../utils/editorKeys';
 import { extractImageFile, fileToBase64, buildImageMarkdown } from '../../utils/imageUpload';
@@ -13,6 +14,8 @@ export function Editor() {
   const { theme, themes, setEditorTheme } = useEditorTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const titleRef = useRef<HTMLInputElement>(null);
+
+  useScrollMemory(textareaRef, currentNote?.id);
 
   // 新建笔记后自动聚焦并全选标题，便于立即输入
   useEffect(() => {

@@ -1,10 +1,11 @@
-import { useDeferredValue, useMemo } from 'react';
+import { useDeferredValue, useMemo, useRef } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { useNotes } from '../../hooks/useNotes';
 import { useTheme } from '../../hooks/useTheme';
 import { usePreviewStyle } from '../../hooks/usePreviewStyle';
+import { useScrollMemory } from '../../hooks/useScrollMemory';
 import { TableOfContents } from './TableOfContents';
 import { CodeBlock } from './CodeBlock';
 import { createHeadingIdResolver } from '../../utils/headingId';
@@ -13,6 +14,14 @@ export function Preview() {
   const { currentNote } = useNotes();
   const { theme } = useTheme();
   const { style, styles, setPreviewStyle } = usePreviewStyle();
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  const rawContent = currentNote?.content || '_（空笔记）_';
+  const content = useDeferredValue(rawContent);
+  const resolveId = useMemo(() => createHeadingIdResolver(content), [content]);
+
+  // 记住每条笔记在预览区的滚动位置（hooks 必须在 early return 之前调用）
+  useScrollMemory(scrollRef, currentNote?.id);
 
   if (!currentNote) {
     return (
@@ -26,11 +35,7 @@ export function Preview() {
     );
   }
 
-  const rawContent = currentNote.content || '_（空笔记）_';
-  const content = useDeferredValue(rawContent);
   const isDark = theme === 'dark';
-
-  const resolveId = useMemo(() => createHeadingIdResolver(content), [content]);
 
   const heading = (Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') =>
     function Heading({ children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
@@ -56,7 +61,7 @@ export function Preview() {
           </select>
         </div>
       </div>
-      <div className={`flex-1 overflow-auto p-6 ${style.prose} max-w-none`}>
+      <div ref={scrollRef} className={`flex-1 overflow-auto p-6 ${style.prose} max-w-none`}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}
           components={{
