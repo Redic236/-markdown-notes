@@ -9,16 +9,12 @@ import { usePreviewStyle } from '../../hooks/usePreviewStyle';
 import { TableOfContents } from './TableOfContents';
 
 function headingId(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\w\u4e00-\u9fff]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  return text.toLowerCase().replace(/[^\w\u4e00-\u9fff]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
 function HeadingRenderer(Tag: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
   return function Heading({ children, ...props }: ComponentPropsWithoutRef<typeof Tag>) {
-    const text = String(children);
-    const id = headingId(text);
+    const id = headingId(String(children));
     return <Tag id={id} {...props}>{children}</Tag>;
   };
 }
@@ -30,8 +26,12 @@ export function Preview() {
 
   if (!currentNote) {
     return (
-      <div className="h-full flex items-center justify-center text-xs text-[var(--text-tertiary)]">
-        预览区域
+      <div className="h-full flex flex-col items-center justify-center gap-2 text-[var(--text-faint)]">
+        <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+        </svg>
+        <span className="text-xs">实时预览</span>
       </div>
     );
   }
@@ -41,13 +41,14 @@ export function Preview() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center border-b border-[var(--border)]">
+      <div className="flex items-center border-b" style={{ borderColor: 'var(--border)' }}>
         <TableOfContents content={currentNote.content} />
         <div className="px-3 py-2 shrink-0">
           <select
             value={style.id}
             onChange={(e) => setPreviewStyle(e.target.value)}
-            className="text-[10px] bg-transparent text-[var(--text-tertiary)] border border-[var(--border)] rounded px-1.5 py-0.5 focus:outline-none"
+            className="text-[10px] bg-transparent text-[var(--text-tertiary)] border rounded px-1.5 py-0.5 focus:outline-none"
+            style={{ borderColor: 'var(--border)' }}
           >
             {styles.map((s) => (
               <option key={s.id} value={s.id}>{s.label}</option>
@@ -68,7 +69,6 @@ export function Preview() {
             code({ inline, className, children, ...props }: any) {
               const match = /language-(\w+)/.exec(className || '');
               const code = String(children).replace(/\n$/, '');
-
               if (!inline && match) {
                 return (
                   <SyntaxHighlighter
@@ -76,21 +76,13 @@ export function Preview() {
                     style={codeStyle}
                     PreTag="div"
                     showLineNumbers
-                    customStyle={{
-                      margin: '1em 0',
-                      borderRadius: '0.5rem',
-                      fontSize: '0.8em',
-                    }}
+                    customStyle={{ margin: '1em 0', borderRadius: '0.5rem', fontSize: '0.8em' }}
                   >
                     {code}
                   </SyntaxHighlighter>
                 );
               }
-              return (
-                <code className={className} {...props}>
-                  {children}
-                </code>
-              );
+              return <code className={className} {...props}>{children}</code>;
             },
           }}
         >

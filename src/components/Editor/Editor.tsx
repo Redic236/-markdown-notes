@@ -6,6 +6,7 @@ import { handleEditorKeyDown } from '../../utils/editorKeys';
 import { extractImageFile, fileToBase64, buildImageMarkdown } from '../../utils/imageUpload';
 import { toast } from '../common/Toast';
 import { TagInput } from './TagInput';
+import { Toolbar } from './Toolbar';
 
 export function Editor() {
   const { currentNote, updateNote } = useNotes();
@@ -22,6 +23,65 @@ export function Editor() {
 
   const onContentChange = (content: string) => {
     updateNote(currentNote.id, { content });
+  };
+
+  const handleToolbarAction = (action: string) => {
+    const ta = textareaRef.current;
+    if (!ta) return;
+    const { selectionStart: s, selectionEnd: e, value } = ta;
+    const selected = value.slice(s, e);
+
+    const wrappers: Record<string, [string, string]> = {
+      bold: ['**', '**'],
+      italic: ['_', '_'],
+      code: ['```\n', '\n```'],
+      quote: ['> ', ''],
+    };
+
+    const prefixes: Record<string, string> = {
+      h1: '# ',
+      h2: '## ',
+      ul: '- ',
+    };
+
+    if (action === 'link') {
+      const text = selected || '链接文本';
+      const replacement = `[${text}](url)`;
+      const next = value.slice(0, s) + replacement + value.slice(e);
+      onContentChange(next);
+      requestAnimationFrame(() => {
+        const pos = s + replacement.indexOf('url');
+        ta.selectionStart = pos;
+        ta.selectionEnd = pos + 3;
+        ta.focus();
+      });
+      return;
+    }
+
+    if (wrappers[action]) {
+      const [before, after] = wrappers[action];
+      const text = selected || '文本';
+      const next = value.slice(0, s) + before + text + after + value.slice(e);
+      onContentChange(next);
+      requestAnimationFrame(() => {
+        ta.selectionStart = s + before.length;
+        ta.selectionEnd = s + before.length + text.length;
+        ta.focus();
+      });
+      return;
+    }
+
+    if (prefixes[action]) {
+      const lineStart = value.lastIndexOf('\n', s - 1) + 1;
+      const prefix = prefixes[action];
+      const next = value.slice(0, lineStart) + prefix + value.slice(lineStart);
+      onContentChange(next);
+      requestAnimationFrame(() => {
+        ta.selectionStart = s + prefix.length;
+        ta.selectionEnd = e + prefix.length;
+        ta.focus();
+      });
+    }
   };
 
   const insertImage = async (file: File) => {
@@ -61,12 +121,14 @@ export function Editor() {
         value={currentNote.title}
         onChange={(e) => updateNote(currentNote.id, { title: e.target.value })}
         placeholder="笔记标题"
-        className="w-full px-3 py-2.5 text-sm font-semibold border-b border-[var(--border)] bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+        className="w-full px-3 py-2.5 text-sm font-semibold border-b bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none"
+        style={{ borderColor: 'var(--border)' }}
       />
       <TagInput
         tags={currentNote.tags}
         onChange={(tags) => updateNote(currentNote.id, { tags })}
       />
+      <Toolbar onAction={handleToolbarAction} />
       <textarea
         ref={textareaRef}
         value={currentNote.content}
@@ -78,16 +140,25 @@ export function Editor() {
         className={`flex-1 w-full p-3 text-xs leading-relaxed resize-none focus:outline-none ${theme.bg} ${theme.text} ${theme.font}`}
         spellCheck={false}
       />
-      <div className="flex items-center justify-between px-3 py-1.5 border-t border-[var(--border)]">
-        <select
-          value={theme.id}
-          onChange={(e) => setEditorTheme(e.target.value)}
-          className="text-[10px] bg-transparent text-[var(--text-tertiary)] border border-[var(--border)] rounded px-1.5 py-0.5 focus:outline-none"
-        >
-          {themes.map((t) => (
-            <option key={t.id} value={t.id}>{t.label}</option>
-          ))}
-        </select>
+      <div
+        className="flex items-center justify-between px-3 py-1 border-t"
+        style={{ borderColor: 'var(--border)' }}
+      >
+        <div className="flex items-center gap-2">
+          <select
+            value={theme.id}
+            onChange={(e) => setEditorTheme(e.target.value)}
+            className="text-[10px] bg-transparent text-[var(--text-tertiary)] border rounded px-1.5 py-0.5 focus:outline-none"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            {themes.map((t) => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
+          </select>
+          <span className="text-[10px] text-[var(--text-faint)]">
+            {currentNote.content.length} 字
+          </span>
+        </div>
         <div className="flex gap-2">
           <button
             onClick={() => exportAsMarkdown(currentNote)}
@@ -98,11 +169,8 @@ export function Editor() {
           <button
             onClick={() => {
               const el = document.querySelector('.prose');
-              if (el) {
-                exportAsPdf(el as HTMLElement, currentNote.title);
-              } else {
-                toast('请先在预览区打开笔记', 'error');
-              }
+              if (el) exportAsPdf(el as HTMLElement, currentNote.title);
+              else toast('请先在预览区打开笔记', 'error');
             }}
             className="text-[10px] text-[var(--text-tertiary)] hover:text-[var(--accent)] transition-colors"
           >

@@ -6,13 +6,13 @@ export function TagBar() {
   if (allTags.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-1.5 px-3 py-2 border-b border-[var(--border)]">
+    <div className="flex flex-wrap gap-1 px-3 py-1.5 border-b" style={{ borderColor: 'var(--border)' }}>
       <button
         onClick={() => setActiveTag(null)}
-        className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+        className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
           state.activeTag === null
             ? 'bg-[var(--accent)] text-white'
-            : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+            : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
         }`}
       >
         全部
@@ -21,10 +21,10 @@ export function TagBar() {
         <button
           key={tag}
           onClick={() => setActiveTag(state.activeTag === tag ? null : tag)}
-          className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
+          className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
             state.activeTag === tag
               ? 'bg-[var(--accent)] text-white'
-              : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+              : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
           }`}
         >
           {tag}

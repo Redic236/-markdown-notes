@@ -2,37 +2,47 @@
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* ── Linear-inspired design tokens ── */
+/* ── Obsidian-inspired design tokens ── */
 :root {
-  --bg-base: #f7f7f8;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f0f0f2;
-  --bg-hover: #eaeaed;
-  --border: rgba(0, 0, 0, 0.08);
-  --text-primary: #1a1a1e;
-  --text-secondary: #6b6b76;
-  --text-tertiary: #9d9da7;
-  --accent: #7c5cfc;
-  --accent-hover: #6a48e6;
-  --accent-muted: rgba(124, 92, 252, 0.12);
-  --danger: #e5484d;
-  --success: #30a46c;
+  --bg-base: #f6f1eb;
+  --bg-surface: #faf7f3;
+  --bg-elevated: #eee9e2;
+  --bg-hover: #e8e2da;
+  --bg-sidebar: #eae5de;
+  --bg-active: rgba(124, 163, 120, 0.12);
+  --border: rgba(120, 100, 70, 0.12);
+  --border-strong: rgba(120, 100, 70, 0.22);
+  --text-primary: #2e2e2e;
+  --text-secondary: #5c5c5c;
+  --text-tertiary: #8a8a8a;
+  --text-faint: #ababab;
+  --accent: #5b8a5a;
+  --accent-hover: #4a7849;
+  --accent-muted: rgba(91, 138, 90, 0.12);
+  --interactive: #7c6f5e;
+  --danger: #c25050;
+  --success: #5b8a5a;
 }
 
 .dark {
-  --bg-base: #0d0d0f;
-  --bg-surface: #161618;
-  --bg-elevated: #1e1e21;
-  --bg-hover: #27272b;
-  --border: rgba(255, 255, 255, 0.08);
-  --text-primary: #ededef;
-  --text-secondary: #8b8b96;
-  --text-tertiary: #5c5c66;
-  --accent: #8b6cff;
-  --accent-hover: #9d82ff;
-  --accent-muted: rgba(139, 108, 255, 0.15);
-  --danger: #e5484d;
-  --success: #30a46c;
+  --bg-base: #1e1e1e;
+  --bg-surface: #262626;
+  --bg-elevated: #2e2e2e;
+  --bg-hover: #363636;
+  --bg-sidebar: #222222;
+  --bg-active: rgba(124, 163, 120, 0.15);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --text-primary: #ddd;
+  --text-secondary: #999;
+  --text-tertiary: #666;
+  --text-faint: #555;
+  --accent: #7db87c;
+  --accent-hover: #8ec88d;
+  --accent-muted: rgba(125, 184, 124, 0.15);
+  --interactive: #a09080;
+  --danger: #e06060;
+  --success: #7db87c;
 }
 
 html, body, #root {
@@ -50,11 +60,11 @@ body {
 }
 
 /* ── Scrollbar ── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+  background: var(--border-strong);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-tertiary);
@@ -66,7 +76,7 @@ body {
   color: var(--text-primary);
 }
 
-/* ── Prose overrides for dark ── */
+/* ── Prose typography ── */
 .dark .prose {
   --tw-prose-body: var(--text-primary);
   --tw-prose-headings: var(--text-primary);
@@ -80,3 +90,6 @@ body {
   --tw-prose-th-borders: var(--border);
   --tw-prose-td-borders: var(--border);
 }
+
+.prose a { color: var(--accent); }
+.prose a:hover { color: var(--accent-hover); }

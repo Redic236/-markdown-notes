@@ -35,11 +35,11 @@ export function ToastContainer() {
       {messages.map((m) => (
         <div
           key={m.id}
-          className={`px-4 py-2.5 rounded-lg text-xs font-medium text-white shadow-lg backdrop-blur-sm transition-all animate-[slideUp_0.2s_ease-out] ${
-            m.type === 'success'
-              ? 'bg-[var(--success)]/90'
-              : 'bg-[var(--danger)]/90'
-          }`}
+          className="px-4 py-2 rounded-lg text-[11px] font-medium shadow-lg"
+          style={{
+            background: m.type === 'success' ? 'var(--success)' : 'var(--danger)',
+            color: 'white',
+          }}
         >
           {m.text}
         </div>

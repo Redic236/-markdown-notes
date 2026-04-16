@@ -21,7 +21,7 @@ export function TagInput({ tags, onChange }: Props) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-[var(--border)]">
+    <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b" style={{ borderColor: 'var(--border)' }}>
       {tags.map((tag) => (
         <span
           key={tag}
@@ -42,8 +42,8 @@ export function TagInput({ tags, onChange }: Props) {
             addTag();
           }
         }}
-        placeholder="添加标签后回车"
-        className="flex-1 min-w-[80px] text-[10px] py-0.5 bg-transparent text-[var(--text-secondary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+        placeholder="添加标签…"
+        className="flex-1 min-w-[60px] text-[10px] py-0.5 bg-transparent text-[var(--text-secondary)] placeholder:text-[var(--text-faint)] focus:outline-none"
       />
     </div>
   );
