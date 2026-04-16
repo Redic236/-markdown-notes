@@ -8,7 +8,7 @@ import { NoteItem } from './NoteItem';
 export function NoteList() {
   const { filteredNotes, currentNote } = useNoteState();
   const { searchTerm } = useNoteUi();
-  const { selectNote, deleteNote, restoreNote } = useNoteActions();
+  const { selectNote, deleteNote, restoreNote, togglePin } = useNoteActions();
   const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
 
   const doDelete = (note: Note) => {
@@ -66,6 +66,7 @@ export function NoteList() {
             active={note.id === currentNote?.id}
             searchTerm={searchTerm}
             onSelect={selectNote}
+            onTogglePin={togglePin}
             onRequestDelete={setPendingDelete}
           />
         ))}

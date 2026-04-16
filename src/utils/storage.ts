@@ -12,7 +12,8 @@ function isValidNote(x: unknown): x is Note {
     typeof n.content === 'string' &&
     typeof n.createdAt === 'string' &&
     typeof n.updatedAt === 'string' &&
-    (n.tags === undefined || (Array.isArray(n.tags) && n.tags.every((t) => typeof t === 'string')))
+    (n.tags === undefined || (Array.isArray(n.tags) && n.tags.every((t) => typeof t === 'string'))) &&
+    (n.pinned === undefined || typeof n.pinned === 'boolean')
   );
 }
 
@@ -29,6 +30,7 @@ export function loadNotes(): Note[] {
     const valid = parsed.filter(isValidNote).map((n) => ({
       ...n,
       tags: Array.isArray(n.tags) ? n.tags : [],
+      pinned: typeof n.pinned === 'boolean' ? n.pinned : false,
     }));
     if (valid.length !== parsed.length) {
       console.warn(`[storage] 丢弃了 ${parsed.length - valid.length} 条畸形笔记`);

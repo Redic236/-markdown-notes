@@ -50,6 +50,13 @@ function reducer(state: NoteState, action: NoteAction): NoteState {
         ),
       };
     }
+    case 'TOGGLE_PIN':
+      return {
+        ...state,
+        notes: state.notes.map((n) =>
+          n.id === action.payload ? { ...n, pinned: !n.pinned } : n,
+        ),
+      };
     case 'DELETE_NOTE':
       return {
         ...state,
@@ -93,6 +100,7 @@ interface UiValue {
 export interface ActionsValue {
   createNote: () => void;
   updateNote: (id: string, patch: { title?: string; content?: string; tags?: string[] }) => void;
+  togglePin: (id: string) => void;
   deleteNote: (id: string) => void;
   restoreNote: (note: Note) => void;
   selectNote: (id: string | null) => void;
@@ -156,6 +164,7 @@ export function NoteProvider({ children }: { children: ReactNode }) {
       title: '无标题笔记',
       content: '',
       tags: [],
+      pinned: false,
       createdAt: now,
       updatedAt: now,
     };
@@ -169,6 +178,10 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const togglePin = useCallback((id: string) => {
+    dispatch({ type: 'TOGGLE_PIN', payload: id });
+  }, []);
 
   const deleteNote = useCallback((id: string) => {
     dispatch({ type: 'DELETE_NOTE', payload: id });
@@ -203,9 +216,11 @@ export function NoteProvider({ children }: { children: ReactNode }) {
 
   const filteredNotes = useMemo(() => {
     const term = state.searchTerm.trim().toLowerCase();
-    const sorted = [...state.notes].sort((a, b) =>
-      b.updatedAt.localeCompare(a.updatedAt),
-    );
+    // 置顶笔记永远优先，其次按更新时间倒序
+    const sorted = [...state.notes].sort((a, b) => {
+      if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+      return b.updatedAt.localeCompare(a.updatedAt);
+    });
     return sorted.filter((n) => {
       const matchesSearch =
         !term ||
@@ -236,13 +251,14 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     () => ({
       createNote,
       updateNote,
+      togglePin,
       deleteNote,
       restoreNote,
       selectNote,
       setSearchTerm,
       setActiveTag,
     }),
-    [createNote, updateNote, deleteNote, restoreNote, selectNote, setSearchTerm, setActiveTag],
+    [createNote, updateNote, togglePin, deleteNote, restoreNote, selectNote, setSearchTerm, setActiveTag],
   );
 
   return (
