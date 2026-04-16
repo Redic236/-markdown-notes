@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef } from 'react';
 
 interface Props {
   onDrag: (deltaPx: number) => void;
+  onDragEnd?: () => void;
 }
 
-export function ResizeHandle({ onDrag }: Props) {
+export function ResizeHandle({ onDrag, onDragEnd }: Props) {
   const startX = useRef<number | null>(null);
   const onDragRef = useRef(onDrag);
+  const onDragEndRef = useRef(onDragEnd);
   onDragRef.current = onDrag;
+  onDragEndRef.current = onDragEnd;
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (startX.current === null) return;
@@ -17,6 +20,9 @@ export function ResizeHandle({ onDrag }: Props) {
   }, []);
 
   const handleMouseUp = useCallback(() => {
+    if (startX.current !== null) {
+      onDragEndRef.current?.();
+    }
     startX.current = null;
     document.body.style.cursor = '';
     document.body.style.userSelect = '';
@@ -38,15 +44,15 @@ export function ResizeHandle({ onDrag }: Props) {
   return (
     <div
       onMouseDown={handleMouseDown}
-      className="group relative w-1.5 shrink-0 cursor-col-resize transition-colors"
+      className="group relative w-0 shrink-0 cursor-col-resize z-20"
     >
-      {/* 可视化边界线 */}
+      {/* 可视分隔线（1px，悬停时加粗到 3px 并变强调色） */}
       <div
-        className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px group-hover:w-1 group-hover:bg-[var(--accent)] transition-all"
+        className="absolute inset-y-0 right-0 w-px group-hover:w-[3px] group-hover:bg-[var(--accent)] transition-all pointer-events-none"
         style={{ background: 'var(--border)' }}
       />
-      {/* 扩大可点击热区（两侧各外扩 4px） */}
-      <div className="absolute inset-y-0 -left-1 -right-1 z-10" />
+      {/* 扩大可拖拽热区：向两侧各外扩 6px（总 12px 抓取区） */}
+      <div className="absolute inset-y-0 -left-1.5 -right-1.5" />
     </div>
   );
 }

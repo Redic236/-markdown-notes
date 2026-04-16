@@ -17,8 +17,9 @@ const DEFAULT_LAYOUT: PanelLayout = {
   previewCollapsed: false,
 };
 
-export const FILE_LIST_MIN = 180;
+export const FILE_LIST_MIN = 140;
 export const FILE_LIST_MAX = 480;
+export const FILE_LIST_COLLAPSE_THRESHOLD = 100;
 export const EDITOR_RATIO_MIN = 0.2;
 export const EDITOR_RATIO_MAX = 0.8;
 
@@ -40,10 +41,23 @@ export function usePanelLayout() {
   }, [layout]);
 
   const setFileListWidth = useCallback((width: number) => {
-    setLayout((l) => ({
-      ...l,
-      fileListWidth: Math.max(FILE_LIST_MIN, Math.min(FILE_LIST_MAX, width)),
-    }));
+    setLayout((l) => {
+      // 拖到阈值以下时允许临时变窄，由 commit 决定是否折叠
+      const clamped = Math.min(FILE_LIST_MAX, Math.max(FILE_LIST_COLLAPSE_THRESHOLD - 40, width));
+      return { ...l, fileListWidth: clamped };
+    });
+  }, []);
+
+  const commitFileListWidth = useCallback(() => {
+    setLayout((l) => {
+      if (l.fileListWidth < FILE_LIST_COLLAPSE_THRESHOLD) {
+        return { ...l, fileListCollapsed: true, fileListWidth: DEFAULT_LAYOUT.fileListWidth };
+      }
+      if (l.fileListWidth < FILE_LIST_MIN) {
+        return { ...l, fileListWidth: FILE_LIST_MIN };
+      }
+      return l;
+    });
   }, []);
 
   const setEditorRatio = useCallback((ratio: number) => {
@@ -78,6 +92,7 @@ export function usePanelLayout() {
   return {
     layout,
     setFileListWidth,
+    commitFileListWidth,
     setEditorRatio,
     toggleFileList,
     toggleEditor,

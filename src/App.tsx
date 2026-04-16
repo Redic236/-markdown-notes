@@ -21,6 +21,7 @@ export default function App() {
   const {
     layout,
     setFileListWidth,
+    commitFileListWidth,
     setEditorRatio,
     toggleFileList,
     toggleEditor,
@@ -122,7 +123,7 @@ export default function App() {
             </div>
           </aside>
           <div className="hidden md:block">
-            <ResizeHandle onDrag={handleFileListDrag} />
+            <ResizeHandle onDrag={handleFileListDrag} onDragEnd={commitFileListWidth} />
           </div>
         </>
       )}
