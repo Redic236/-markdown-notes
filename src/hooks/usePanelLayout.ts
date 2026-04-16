@@ -4,6 +4,7 @@ export interface PanelLayout {
   fileListWidth: number;
   editorRatio: number;
   fileListCollapsed: boolean;
+  editorCollapsed: boolean;
   previewCollapsed: boolean;
 }
 
@@ -12,6 +13,7 @@ const DEFAULT_LAYOUT: PanelLayout = {
   fileListWidth: 224,
   editorRatio: 0.5,
   fileListCollapsed: false,
+  editorCollapsed: false,
   previewCollapsed: false,
 };
 
@@ -55,8 +57,18 @@ export function usePanelLayout() {
     setLayout((l) => ({ ...l, fileListCollapsed: !l.fileListCollapsed }));
   }, []);
 
+  const toggleEditor = useCallback(() => {
+    setLayout((l) => {
+      if (!l.editorCollapsed && l.previewCollapsed) return l;
+      return { ...l, editorCollapsed: !l.editorCollapsed };
+    });
+  }, []);
+
   const togglePreview = useCallback(() => {
-    setLayout((l) => ({ ...l, previewCollapsed: !l.previewCollapsed }));
+    setLayout((l) => {
+      if (!l.previewCollapsed && l.editorCollapsed) return l;
+      return { ...l, previewCollapsed: !l.previewCollapsed };
+    });
   }, []);
 
   const resetLayout = useCallback(() => {
@@ -68,6 +80,7 @@ export function usePanelLayout() {
     setFileListWidth,
     setEditorRatio,
     toggleFileList,
+    toggleEditor,
     togglePreview,
     resetLayout,
   };

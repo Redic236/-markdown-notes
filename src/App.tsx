@@ -23,6 +23,7 @@ export default function App() {
     setFileListWidth,
     setEditorRatio,
     toggleFileList,
+    toggleEditor,
     togglePreview,
   } = usePanelLayout();
   const [mobileTab, setMobileTab] = useState<MobileTab>('notes');
@@ -35,11 +36,12 @@ export default function App() {
       if (mod && e.key === 'n') { e.preventDefault(); createNote(); }
       if (mod && e.key === 'd') { e.preventDefault(); toggleTheme(); }
       if (mod && e.key === '\\') { e.preventDefault(); toggleFileList(); }
+      if (mod && e.shiftKey && e.key === 'E') { e.preventDefault(); toggleEditor(); }
       if (mod && e.shiftKey && e.key === 'P') { e.preventDefault(); togglePreview(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [createNote, toggleTheme, toggleFileList, togglePreview]);
+  }, [createNote, toggleTheme, toggleFileList, toggleEditor, togglePreview]);
 
   const handleFileListDrag = (deltaPx: number) => {
     setFileListWidth(layout.fileListWidth + deltaPx);
@@ -184,50 +186,85 @@ export default function App() {
 
       {/* ── Main area (desktop): Editor + Preview ── */}
       <div ref={mainRef} className="hidden md:flex flex-1 overflow-hidden">
-        {/* Editor pane */}
-        <section
-          className="flex flex-col overflow-hidden"
-          style={{
-            flexBasis: layout.previewCollapsed ? '100%' : `${layout.editorRatio * 100}%`,
-            background: 'var(--bg-surface)',
-          }}
-        >
-          <Editor />
-        </section>
-
-        {!layout.previewCollapsed && (
-          <>
-            <ResizeHandle onDrag={handleEditorDrag} />
-            <section
-              className="flex flex-col overflow-hidden"
-              style={{
-                flexBasis: `${(1 - layout.editorRatio) * 100}%`,
-                background: 'var(--bg-surface)',
-              }}
-            >
-              <div className="flex justify-end px-2 py-1 border-b" style={{ borderColor: 'var(--border)' }}>
-                <button
-                  onClick={togglePreview}
-                  title="折叠预览 (Ctrl+Shift+P)"
-                  className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] transition-colors"
-                >
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
-                  </svg>
-                </button>
-              </div>
-              <div className="flex-1 overflow-hidden">
-                <Preview />
-              </div>
-            </section>
-          </>
+        {/* Expand button when editor collapsed */}
+        {layout.editorCollapsed && (
+          <button
+            onClick={toggleEditor}
+            title="展开编辑器 (Ctrl+Shift+E)"
+            className="flex items-center justify-center w-5 h-full text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors border-r"
+            style={{ borderColor: 'var(--border)' }}
+          >
+            <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
         )}
 
+        {/* Editor pane */}
+        {!layout.editorCollapsed && (
+          <section
+            className="flex flex-col overflow-hidden"
+            style={{
+              flexBasis: layout.previewCollapsed ? '100%' : `${layout.editorRatio * 100}%`,
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <div className="flex justify-end px-2 py-1 border-b" style={{ borderColor: 'var(--border)' }}>
+              <button
+                onClick={toggleEditor}
+                disabled={layout.previewCollapsed}
+                title={layout.previewCollapsed ? '预览已折叠时不能同时折叠编辑器' : '折叠编辑器 (Ctrl+Shift+E)'}
+                className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+              >
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <Editor />
+            </div>
+          </section>
+        )}
+
+        {/* Handle between editor and preview (only when both visible) */}
+        {!layout.editorCollapsed && !layout.previewCollapsed && (
+          <ResizeHandle onDrag={handleEditorDrag} />
+        )}
+
+        {/* Preview pane */}
+        {!layout.previewCollapsed && (
+          <section
+            className="flex flex-col overflow-hidden"
+            style={{
+              flexBasis: layout.editorCollapsed ? '100%' : `${(1 - layout.editorRatio) * 100}%`,
+              background: 'var(--bg-surface)',
+            }}
+          >
+            <div className="flex justify-end px-2 py-1 border-b" style={{ borderColor: 'var(--border)' }}>
+              <button
+                onClick={togglePreview}
+                disabled={layout.editorCollapsed}
+                title={layout.editorCollapsed ? '编辑器已折叠时不能同时折叠预览' : '折叠预览 (Ctrl+Shift+P)'}
+                className="w-6 h-6 flex items-center justify-center rounded text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+              >
+                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5" />
+                </svg>
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden">
+              <Preview />
+            </div>
+          </section>
+        )}
+
+        {/* Expand button when preview collapsed */}
         {layout.previewCollapsed && (
           <button
             onClick={togglePreview}
             title="展开预览 (Ctrl+Shift+P)"
-            className="hidden md:flex items-center justify-center w-5 h-full text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors border-l"
+            className="flex items-center justify-center w-5 h-full text-[var(--text-tertiary)] hover:text-[var(--accent)] hover:bg-[var(--bg-hover)] transition-colors border-l"
             style={{ borderColor: 'var(--border)' }}
           >
             <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
