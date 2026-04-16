@@ -1,10 +1,14 @@
+import { useRef } from 'react';
 import { useNotes } from '../../hooks/useNotes';
 import { exportAsMarkdown } from '../../utils/export';
 import { handleEditorKeyDown } from '../../utils/editorKeys';
+import { extractImageFile, fileToBase64, buildImageMarkdown } from '../../utils/imageUpload';
+import { toast } from '../common/Toast';
 import { TagInput } from './TagInput';
 
 export function Editor() {
   const { currentNote, updateNote } = useNotes();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   if (!currentNote) {
     return (
@@ -16,6 +20,36 @@ export function Editor() {
 
   const onContentChange = (content: string) => {
     updateNote(currentNote.id, { content });
+  };
+
+  const insertImage = async (file: File) => {
+    try {
+      const dataUrl = await fileToBase64(file);
+      const md = buildImageMarkdown(dataUrl, file.name.replace(/\.[^.]+$/, ''));
+      const ta = textareaRef.current;
+      if (!ta) return;
+      const { selectionStart: start, value } = ta;
+      const next = value.slice(0, start) + md + '\n' + value.slice(start);
+      onContentChange(next);
+    } catch (err) {
+      toast(err instanceof Error ? err.message : '图片插入失败', 'error');
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const file = extractImageFile(e.clipboardData);
+    if (file) {
+      e.preventDefault();
+      insertImage(file);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLTextAreaElement>) => {
+    const file = extractImageFile(e.dataTransfer);
+    if (file) {
+      e.preventDefault();
+      insertImage(file);
+    }
   };
 
   return (
@@ -32,10 +66,13 @@ export function Editor() {
         onChange={(tags) => updateNote(currentNote.id, { tags })}
       />
       <textarea
+        ref={textareaRef}
         value={currentNote.content}
         onChange={(e) => onContentChange(e.target.value)}
         onKeyDown={(e) => handleEditorKeyDown(e, onContentChange)}
-        placeholder="开始编写 Markdown...&#10;&#10;快捷键：Tab 缩进 | Ctrl+B 加粗 | Ctrl+I 斜体 | Ctrl+K 链接"
+        onPaste={handlePaste}
+        onDrop={handleDrop}
+        placeholder="开始编写 Markdown...&#10;&#10;快捷键：Tab 缩进 | Ctrl+B 加粗 | Ctrl+I 斜体 | Ctrl+K 链接&#10;支持粘贴或拖拽图片"
         className="flex-1 w-full p-3 text-sm font-mono resize-none bg-transparent focus:outline-none"
         spellCheck={false}
       />
