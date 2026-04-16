@@ -43,19 +43,19 @@ export function TableOfContents({ content }: Props) {
   const minLevel = Math.min(...headings.map((h) => h.level));
 
   return (
-    <nav className="border-b border-gray-200 dark:border-gray-700 px-4 py-3">
-      <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">
+    <nav className="px-4 py-3 flex-1 min-w-0">
+      <div className="text-[10px] font-semibold text-[var(--text-tertiary)] mb-1.5 uppercase tracking-widest">
         目录
       </div>
-      <ul className="space-y-0.5 text-xs max-h-48 overflow-auto">
+      <ul className="space-y-0.5 text-[11px] max-h-36 overflow-auto">
         {headings.map((h, i) => (
           <li
             key={`${h.id}-${i}`}
-            style={{ paddingLeft: `${(h.level - minLevel) * 12}px` }}
+            style={{ paddingLeft: `${(h.level - minLevel) * 10}px` }}
           >
             <a
               href={`#${h.id}`}
-              className="text-blue-600 dark:text-blue-400 hover:underline block truncate py-0.5"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent)] block truncate py-0.5 transition-colors"
               onClick={(e) => {
                 e.preventDefault();
                 const el = document.getElementById(h.id);

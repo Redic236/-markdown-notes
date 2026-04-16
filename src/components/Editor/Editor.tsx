@@ -14,8 +14,8 @@ export function Editor() {
 
   if (!currentNote) {
     return (
-      <div className="h-full flex items-center justify-center text-sm text-gray-400">
-        从左上角列表选择一条笔记，或点击 + 新建
+      <div className="h-full flex items-center justify-center text-xs text-[var(--text-tertiary)]">
+        选择一条笔记开始编辑
       </div>
     );
   }
@@ -61,7 +61,7 @@ export function Editor() {
         value={currentNote.title}
         onChange={(e) => updateNote(currentNote.id, { title: e.target.value })}
         placeholder="笔记标题"
-        className="w-full px-3 py-2 text-base font-semibold border-b border-gray-200 dark:border-gray-700 bg-transparent focus:outline-none"
+        className="w-full px-3 py-2.5 text-sm font-semibold border-b border-[var(--border)] bg-transparent text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
       />
       <TagInput
         tags={currentNote.tags}
@@ -74,26 +74,26 @@ export function Editor() {
         onKeyDown={(e) => handleEditorKeyDown(e, onContentChange)}
         onPaste={handlePaste}
         onDrop={handleDrop}
-        placeholder="开始编写 Markdown...&#10;&#10;快捷键：Tab 缩进 | Ctrl+B 加粗 | Ctrl+I 斜体 | Ctrl+K 链接&#10;支持粘贴或拖拽图片"
-        className={`flex-1 w-full p-3 text-sm resize-none focus:outline-none ${theme.bg} ${theme.text} ${theme.font}`}
+        placeholder="开始编写 Markdown..."
+        className={`flex-1 w-full p-3 text-xs leading-relaxed resize-none focus:outline-none ${theme.bg} ${theme.text} ${theme.font}`}
         spellCheck={false}
       />
-      <div className="flex items-center justify-between px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex items-center justify-between px-3 py-1.5 border-t border-[var(--border)]">
         <select
           value={theme.id}
           onChange={(e) => setEditorTheme(e.target.value)}
-          className="text-xs bg-transparent border border-gray-300 dark:border-gray-600 rounded px-1.5 py-0.5 focus:outline-none"
+          className="text-[10px] bg-transparent text-[var(--text-tertiary)] border border-[var(--border)] rounded px-1.5 py-0.5 focus:outline-none"
         >
           {themes.map((t) => (
             <option key={t.id} value={t.id}>{t.label}</option>
           ))}
         </select>
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
             onClick={() => exportAsMarkdown(currentNote)}
-            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            className="text-[10px] text-[var(--text-tertiary)] hover:text-[var(--accent)] transition-colors"
           >
-            导出 .md
+            .md
           </button>
           <button
             onClick={() => {
@@ -104,9 +104,9 @@ export function Editor() {
                 toast('请先在预览区打开笔记', 'error');
               }
             }}
-            className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+            className="text-[10px] text-[var(--text-tertiary)] hover:text-[var(--accent)] transition-colors"
           >
-            导出 PDF
+            PDF
           </button>
         </div>
       </div>

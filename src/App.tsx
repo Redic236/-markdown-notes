@@ -33,63 +33,73 @@ export default function App() {
   }, [createNote, toggleTheme]);
 
   return (
-    <div className="h-screen flex flex-col bg-gray-50 dark:bg-gray-900 dark:text-gray-200">
-      <header className="flex items-center justify-between px-4 py-2 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-        <h1 className="text-base md:text-lg font-semibold">Markdown 笔记</h1>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={toggleTheme}
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
-            title="切换主题 (Ctrl+D)"
-          >
+    <div className="h-screen flex flex-col" style={{ background: 'var(--bg-base)', color: 'var(--text-primary)' }}>
+      {/* ── Header ── */}
+      <header
+        className="flex items-center justify-between px-4 py-2.5 border-b"
+        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <div className="w-5 h-5 rounded bg-gradient-to-br from-[var(--accent)] to-purple-400 flex items-center justify-center">
+              <span className="text-white text-[10px] font-bold">M</span>
+            </div>
+            <h1 className="text-sm font-semibold tracking-tight">Markdown</h1>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" onClick={toggleTheme} title="切换主题 (Ctrl+D)">
             {theme === 'light' ? '🌙' : '☀️'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
             onClick={() => exportAllAsJson(state.notes)}
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
           >
             备份
-          </button>
-          <Button onClick={createNote}>+ 新建</Button>
+          </Button>
+          <Button onClick={createNote}>
+            <svg className="w-3 h-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            新建
+          </Button>
         </div>
       </header>
 
-      {/* 移动端 Tab 切换 */}
-      <div className="md:hidden flex border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
-        <button
-          onClick={() => setMobileTab('notes')}
-          className={`flex-1 py-2 text-sm font-medium ${
-            mobileTab === 'notes'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-500 dark:text-gray-400'
-          }`}
-        >
-          笔记 / 编辑
-        </button>
-        <button
-          onClick={() => setMobileTab('preview')}
-          className={`flex-1 py-2 text-sm font-medium ${
-            mobileTab === 'preview'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-500 dark:text-gray-400'
-          }`}
-        >
-          预览
-        </button>
+      {/* ── Mobile tabs ── */}
+      <div
+        className="md:hidden flex border-b"
+        style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}
+      >
+        {(['notes', 'preview'] as const).map((tab) => (
+          <button
+            key={tab}
+            onClick={() => setMobileTab(tab)}
+            className={`flex-1 py-2 text-xs font-medium transition-colors ${
+              mobileTab === tab
+                ? 'text-[var(--accent)] border-b-2 border-[var(--accent)]'
+                : 'text-[var(--text-tertiary)]'
+            }`}
+          >
+            {tab === 'notes' ? '笔记 / 编辑' : '预览'}
+          </button>
+        ))}
       </div>
 
+      {/* ── Main content ── */}
       <div className="flex-1 flex overflow-hidden">
-        {/* 左侧：列表 + 编辑器 */}
+        {/* Left: sidebar + editor */}
         <section
           className={`${
             mobileTab === 'notes' ? 'flex' : 'hidden'
-          } md:flex w-full md:w-1/2 flex-col md:border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800`}
+          } md:flex w-full md:w-[420px] md:min-w-[320px] flex-col border-r`}
+          style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}
         >
-          <div className="p-3 border-b border-gray-200 dark:border-gray-700">
+          <div className="p-3 border-b" style={{ borderColor: 'var(--border)' }}>
             <SearchBar />
           </div>
           <TagBar />
-          <div className="h-1/3 md:h-1/2 overflow-auto border-b border-gray-200 dark:border-gray-700">
+          <div className="h-1/3 md:h-2/5 overflow-auto border-b" style={{ borderColor: 'var(--border)' }}>
             <NoteList />
           </div>
           <div className="flex-1 overflow-hidden">
@@ -97,11 +107,12 @@ export default function App() {
           </div>
         </section>
 
-        {/* 右侧：预览 */}
+        {/* Right: preview */}
         <section
           className={`${
             mobileTab === 'preview' ? 'flex' : 'hidden'
-          } md:flex w-full md:w-1/2 bg-white dark:bg-gray-800 overflow-hidden`}
+          } md:flex flex-1 overflow-hidden`}
+          style={{ background: 'var(--bg-surface)' }}
         >
           <Preview />
         </section>

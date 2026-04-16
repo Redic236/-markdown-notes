@@ -6,13 +6,13 @@ export function TagBar() {
   if (allTags.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-1.5 px-3 py-2 border-b border-gray-200 dark:border-gray-700">
+    <div className="flex flex-wrap gap-1.5 px-3 py-2 border-b border-[var(--border)]">
       <button
         onClick={() => setActiveTag(null)}
-        className={`px-2 py-0.5 rounded-full text-xs ${
+        className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
           state.activeTag === null
-            ? 'bg-blue-600 text-white'
-            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+            ? 'bg-[var(--accent)] text-white'
+            : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
         }`}
       >
         全部
@@ -21,10 +21,10 @@ export function TagBar() {
         <button
           key={tag}
           onClick={() => setActiveTag(state.activeTag === tag ? null : tag)}
-          className={`px-2 py-0.5 rounded-full text-xs ${
+          className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
             state.activeTag === tag
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+              ? 'bg-[var(--accent)] text-white'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
           }`}
         >
           {tag}

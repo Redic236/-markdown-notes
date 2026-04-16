@@ -30,8 +30,8 @@ export function Preview() {
 
   if (!currentNote) {
     return (
-      <div className="h-full flex items-center justify-center text-sm text-gray-400">
-        实时预览区域
+      <div className="h-full flex items-center justify-center text-xs text-[var(--text-tertiary)]">
+        预览区域
       </div>
     );
   }
@@ -41,13 +41,13 @@ export function Preview() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-gray-200 dark:border-gray-700">
+      <div className="flex items-center border-b border-[var(--border)]">
         <TableOfContents content={currentNote.content} />
         <div className="px-3 py-2 shrink-0">
           <select
             value={style.id}
             onChange={(e) => setPreviewStyle(e.target.value)}
-            className="text-xs bg-transparent border border-gray-300 dark:border-gray-600 rounded px-1.5 py-0.5 focus:outline-none"
+            className="text-[10px] bg-transparent text-[var(--text-tertiary)] border border-[var(--border)] rounded px-1.5 py-0.5 focus:outline-none"
           >
             {styles.map((s) => (
               <option key={s.id} value={s.id}>{s.label}</option>
@@ -78,8 +78,8 @@ export function Preview() {
                     showLineNumbers
                     customStyle={{
                       margin: '1em 0',
-                      borderRadius: '0.375rem',
-                      fontSize: '0.85em',
+                      borderRadius: '0.5rem',
+                      fontSize: '0.8em',
                     }}
                   >
                     {code}

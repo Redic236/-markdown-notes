@@ -6,14 +6,14 @@ export function NoteList() {
 
   if (filteredNotes.length === 0) {
     return (
-      <div className="p-4 text-sm text-gray-500 text-center">
-        {state.searchTerm ? '未找到匹配的笔记' : '暂无笔记，点击 + 新建'}
+      <div className="p-6 text-xs text-[var(--text-tertiary)] text-center">
+        {state.searchTerm ? '未找到匹配的笔记' : '暂无笔记'}
       </div>
     );
   }
 
   return (
-    <div className="divide-y divide-gray-100">
+    <div className="divide-y divide-[var(--border)]">
       {filteredNotes.map((note) => (
         <NoteItem
           key={note.id}

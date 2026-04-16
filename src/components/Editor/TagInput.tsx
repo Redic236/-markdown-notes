@@ -21,17 +21,14 @@ export function TagInput({ tags, onChange }: Props) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-gray-200 dark:border-gray-700">
+    <div className="flex flex-wrap items-center gap-1.5 px-3 py-1.5 border-b border-[var(--border)]">
       {tags.map((tag) => (
         <span
           key={tag}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[var(--accent-muted)] text-[var(--accent)] text-[10px] font-medium"
         >
           {tag}
-          <button
-            onClick={() => removeTag(tag)}
-            className="hover:text-red-500"
-          >
+          <button onClick={() => removeTag(tag)} className="hover:text-[var(--danger)] transition-colors">
             &times;
           </button>
         </span>
@@ -46,7 +43,7 @@ export function TagInput({ tags, onChange }: Props) {
           }
         }}
         placeholder="添加标签后回车"
-        className="flex-1 min-w-[80px] text-xs py-0.5 bg-transparent focus:outline-none"
+        className="flex-1 min-w-[80px] text-[10px] py-0.5 bg-transparent text-[var(--text-secondary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
       />
     </div>
   );
