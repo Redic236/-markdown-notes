@@ -9,7 +9,7 @@ import { TagInput } from './TagInput';
 import { Toolbar } from './Toolbar';
 
 export function Editor() {
-  const { currentNote, updateNote } = useNotes();
+  const { currentNote, updateNote, saveStatus } = useNotes();
   const { theme, themes, setEditorTheme } = useEditorTheme();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -157,6 +157,30 @@ export function Editor() {
           </select>
           <span className="text-[10px] text-[var(--text-faint)]">
             {currentNote.content.length} 字
+          </span>
+          <span
+            className={`text-[10px] flex items-center gap-1 transition-opacity ${
+              saveStatus === 'idle' ? 'opacity-0' : 'opacity-100'
+            }`}
+            style={{
+              color:
+                saveStatus === 'saved'
+                  ? 'var(--success)'
+                  : 'var(--text-faint)',
+            }}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                saveStatus === 'saving' ? 'animate-pulse' : ''
+              }`}
+              style={{
+                background:
+                  saveStatus === 'saved'
+                    ? 'var(--success)'
+                    : 'var(--text-faint)',
+              }}
+            />
+            {saveStatus === 'saving' ? '保存中…' : saveStatus === 'saved' ? '已保存' : ''}
           </span>
         </div>
         <div className="flex gap-2">

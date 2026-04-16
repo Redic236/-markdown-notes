@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Note } from '../../types';
 
 interface Props {
@@ -7,7 +8,7 @@ interface Props {
   onDelete: (id: string) => void;
 }
 
-export function NoteItem({ note, active, onSelect, onDelete }: Props) {
+function NoteItemImpl({ note, active, onSelect, onDelete }: Props) {
   return (
     <div
       onClick={() => onSelect(note.id)}
@@ -53,3 +54,12 @@ export function NoteItem({ note, active, onSelect, onDelete }: Props) {
     </div>
   );
 }
+
+export const NoteItem = memo(NoteItemImpl, (prev, next) => {
+  return (
+    prev.active === next.active &&
+    prev.note === next.note &&
+    prev.onSelect === next.onSelect &&
+    prev.onDelete === next.onDelete
+  );
+});

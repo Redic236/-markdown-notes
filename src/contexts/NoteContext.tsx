@@ -1,4 +1,12 @@
-import { createContext, useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import { v4 as uuid } from 'uuid';
 import type { Note, NoteAction, NoteState } from '../types';
@@ -11,6 +19,8 @@ const initialState: NoteState = {
   searchTerm: '',
   activeTag: null,
 };
+
+const SAVE_DEBOUNCE_MS = 400;
 
 function reducer(state: NoteState, action: NoteAction): NoteState {
   switch (action.type) {
@@ -57,11 +67,14 @@ function reducer(state: NoteState, action: NoteAction): NoteState {
   }
 }
 
+export type SaveStatus = 'idle' | 'saving' | 'saved';
+
 interface NoteContextValue {
   state: NoteState;
   currentNote: Note | null;
   filteredNotes: Note[];
   allTags: string[];
+  saveStatus: SaveStatus;
   createNote: () => void;
   updateNote: (id: string, patch: { title?: string; content?: string; tags?: string[] }) => void;
   deleteNote: (id: string) => void;
@@ -74,6 +87,9 @@ export const NoteContext = createContext<NoteContextValue | null>(null);
 
 export function NoteProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
+  const isInitialLoad = useRef(true);
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const notes = loadNotes().map((n) => ({
@@ -83,19 +99,44 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'LOAD_NOTES', payload: notes });
   }, []);
 
-  const isInitialLoad = useRef(true);
-
+  // Debounced LocalStorage 持久化 — 键盘连打时不触发逐字符写入
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false;
       return;
     }
-    try {
-      saveNotes(state.notes);
-      toast('已自动保存', 'success');
-    } catch {
-      toast('保存失败：LocalStorage 可能已满', 'error');
-    }
+    setSaveStatus('saving');
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      try {
+        saveNotes(state.notes);
+        setSaveStatus('saved');
+        setTimeout(() => setSaveStatus('idle'), 1500);
+      } catch {
+        toast('保存失败：LocalStorage 可能已满', 'error');
+        setSaveStatus('idle');
+      }
+    }, SAVE_DEBOUNCE_MS);
+
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+  }, [state.notes]);
+
+  // 页面关闭前兜底写入，防止 debounce 窗口内的编辑丢失
+  useEffect(() => {
+    const flush = () => {
+      if (saveTimer.current) {
+        clearTimeout(saveTimer.current);
+        try {
+          saveNotes(state.notes);
+        } catch {
+          /* 上限时静默失败，避免卸载事件中弹 toast */
+        }
+      }
+    };
+    window.addEventListener('beforeunload', flush);
+    return () => window.removeEventListener('beforeunload', flush);
   }, [state.notes]);
 
   const createNote = useCallback(() => {
@@ -160,18 +201,34 @@ export function NoteProvider({ children }: { children: ReactNode }) {
     });
   }, [state.notes, state.searchTerm, state.activeTag]);
 
-  const value: NoteContextValue = {
-    state,
-    currentNote,
-    filteredNotes,
-    allTags,
-    createNote,
-    updateNote,
-    deleteNote,
-    selectNote,
-    setSearchTerm,
-    setActiveTag,
-  };
+  const value = useMemo<NoteContextValue>(
+    () => ({
+      state,
+      currentNote,
+      filteredNotes,
+      allTags,
+      saveStatus,
+      createNote,
+      updateNote,
+      deleteNote,
+      selectNote,
+      setSearchTerm,
+      setActiveTag,
+    }),
+    [
+      state,
+      currentNote,
+      filteredNotes,
+      allTags,
+      saveStatus,
+      createNote,
+      updateNote,
+      deleteNote,
+      selectNote,
+      setSearchTerm,
+      setActiveTag,
+    ],
+  );
 
   return <NoteContext.Provider value={value}>{children}</NoteContext.Provider>;
 }

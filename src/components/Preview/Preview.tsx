@@ -1,3 +1,4 @@
+import { useDeferredValue } from 'react';
 import type { ComponentPropsWithoutRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -37,7 +38,9 @@ export function Preview() {
   }
 
   const codeStyle = theme === 'dark' ? oneDark : oneLight;
-  const content = currentNote.content || '_（空笔记）_';
+  const rawContent = currentNote.content || '_（空笔记）_';
+  // 打字时延迟渲染预览，大文档下保持输入跟手
+  const content = useDeferredValue(rawContent);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
