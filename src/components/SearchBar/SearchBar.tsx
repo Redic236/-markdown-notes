@@ -1,7 +1,8 @@
-import { useNotes } from '../../hooks/useNotes';
+import { useNoteUi, useNoteActions } from '../../hooks/useNotes';
 
 export function SearchBar() {
-  const { state, setSearchTerm } = useNotes();
+  const { searchTerm } = useNoteUi();
+  const { setSearchTerm } = useNoteActions();
   return (
     <div className="relative">
       <svg
@@ -13,7 +14,7 @@ export function SearchBar() {
       <input
         type="search"
         placeholder="搜索笔记..."
-        value={state.searchTerm}
+        value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
         className="w-full pl-7 pr-3 py-1.5 text-xs rounded bg-[var(--bg-elevated)] text-[var(--text-primary)] placeholder:text-[var(--text-faint)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]/40 transition-shadow"
       />

@@ -1,7 +1,9 @@
-import { useNotes } from '../../hooks/useNotes';
+import { useNoteState, useNoteUi, useNoteActions } from '../../hooks/useNotes';
 
 export function TagBar() {
-  const { allTags, state, setActiveTag } = useNotes();
+  const { allTags } = useNoteState();
+  const { activeTag } = useNoteUi();
+  const { setActiveTag } = useNoteActions();
 
   if (allTags.length === 0) return null;
 
@@ -10,7 +12,7 @@ export function TagBar() {
       <button
         onClick={() => setActiveTag(null)}
         className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
-          state.activeTag === null
+          activeTag === null
             ? 'bg-[var(--accent)] text-white'
             : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
         }`}
@@ -20,9 +22,9 @@ export function TagBar() {
       {allTags.map((tag) => (
         <button
           key={tag}
-          onClick={() => setActiveTag(state.activeTag === tag ? null : tag)}
+          onClick={() => setActiveTag(activeTag === tag ? null : tag)}
           className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
-            state.activeTag === tag
+            activeTag === tag
               ? 'bg-[var(--accent)] text-white'
               : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]'
           }`}

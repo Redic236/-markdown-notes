@@ -19,6 +19,7 @@ export type NoteAction =
   | { type: 'ADD_NOTE'; payload: Note }
   | { type: 'UPDATE_NOTE'; payload: { id: string; title?: string; content?: string; tags?: string[] } }
   | { type: 'DELETE_NOTE'; payload: string }
+  | { type: 'RESTORE_NOTE'; payload: Note }
   | { type: 'SET_CURRENT_NOTE'; payload: string | null }
   | { type: 'SET_SEARCH_TERM'; payload: string }
   | { type: 'SET_ACTIVE_TAG'; payload: string | null };
