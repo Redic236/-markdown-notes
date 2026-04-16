@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from 'react';
 
 interface Props {
   onDrag: (deltaPx: number) => void;
-  orientation?: 'vertical';
 }
 
 export function ResizeHandle({ onDrag }: Props) {
@@ -39,10 +38,15 @@ export function ResizeHandle({ onDrag }: Props) {
   return (
     <div
       onMouseDown={handleMouseDown}
-      className="group relative w-1 shrink-0 cursor-col-resize hover:bg-[var(--accent)]/30 transition-colors"
-      style={{ background: 'var(--border)' }}
+      className="group relative w-1.5 shrink-0 cursor-col-resize transition-colors"
     >
-      <div className="absolute inset-y-0 -left-1 -right-1" />
+      {/* 可视化边界线 */}
+      <div
+        className="absolute inset-y-0 left-1/2 -translate-x-1/2 w-px group-hover:w-1 group-hover:bg-[var(--accent)] transition-all"
+        style={{ background: 'var(--border)' }}
+      />
+      {/* 扩大可点击热区（两侧各外扩 4px） */}
+      <div className="absolute inset-y-0 -left-1 -right-1 z-10" />
     </div>
   );
 }
