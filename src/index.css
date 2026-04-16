@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
 
 html, body, #root {
   height: 100%;
@@ -11,4 +12,9 @@ body {
     "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
   color: #1f2937;
   background: #f9fafb;
+}
+
+.dark body {
+  color: #e5e7eb;
+  background: #111827;
 }

@@ -1,11 +1,13 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useNotes } from '../../hooks/useNotes';
+import { useTheme } from '../../hooks/useTheme';
 
 export function Preview() {
   const { currentNote } = useNotes();
+  const { theme } = useTheme();
 
   if (!currentNote) {
     return (
@@ -15,8 +17,10 @@ export function Preview() {
     );
   }
 
+  const codeStyle = theme === 'dark' ? oneDark : oneLight;
+
   return (
-    <div className="h-full overflow-auto p-6 prose prose-sm max-w-none">
+    <div className="h-full overflow-auto p-6 prose prose-sm dark:prose-invert max-w-none">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
@@ -28,7 +32,7 @@ export function Preview() {
               return (
                 <SyntaxHighlighter
                   language={match[1]}
-                  style={oneLight}
+                  style={codeStyle}
                   PreTag="div"
                   showLineNumbers
                   customStyle={{
