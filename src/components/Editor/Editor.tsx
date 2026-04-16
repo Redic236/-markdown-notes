@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useNotes } from '../../hooks/useNotes';
-import { exportAsMarkdown } from '../../utils/export';
+import { exportAsMarkdown, exportAsPdf } from '../../utils/export';
 import { handleEditorKeyDown } from '../../utils/editorKeys';
 import { extractImageFile, fileToBase64, buildImageMarkdown } from '../../utils/imageUpload';
 import { toast } from '../common/Toast';
@@ -76,12 +76,25 @@ export function Editor() {
         className="flex-1 w-full p-3 text-sm font-mono resize-none bg-transparent focus:outline-none"
         spellCheck={false}
       />
-      <div className="flex justify-end px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
+      <div className="flex justify-end gap-3 px-3 py-1.5 border-t border-gray-200 dark:border-gray-700">
         <button
           onClick={() => exportAsMarkdown(currentNote)}
           className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
         >
           导出 .md
+        </button>
+        <button
+          onClick={() => {
+            const el = document.querySelector('.prose');
+            if (el) {
+              exportAsPdf(el as HTMLElement, currentNote.title);
+            } else {
+              toast('请先在预览区打开笔记', 'error');
+            }
+          }}
+          className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+        >
+          导出 PDF
         </button>
       </div>
     </div>

@@ -23,6 +23,37 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+export async function exportAsPdf(previewElement: HTMLElement, title: string): Promise<void> {
+  const html2canvas = (await import('html2canvas')).default;
+  const { jsPDF } = await import('jspdf');
+
+  const canvas = await html2canvas(previewElement, {
+    scale: 2,
+    useCORS: true,
+    logging: false,
+  });
+
+  const imgWidth = 190; // A4 width minus margins
+  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+  const pdf = new jsPDF('p', 'mm', 'a4');
+
+  let remainingHeight = imgHeight;
+  let position = 10;
+  const pageHeight = 277; // A4 content height
+
+  pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, position, imgWidth, imgHeight);
+  remainingHeight -= pageHeight;
+
+  while (remainingHeight > 0) {
+    position = -(imgHeight - remainingHeight) + 10;
+    pdf.addPage();
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, position, imgWidth, imgHeight);
+    remainingHeight -= pageHeight;
+  }
+
+  pdf.save(`${sanitizeFilename(title)}.pdf`);
+}
+
 function sanitizeFilename(name: string): string {
   return name.replace(/[<>:"/\\|?*]/g, '_').slice(0, 100) || 'untitled';
 }
