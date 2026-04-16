@@ -2,6 +2,8 @@
 
 一款轻量级本地 Markdown 笔记工具，React 18 + TypeScript + Vite + Tailwind CSS 4 构建，数据全部存储于浏览器 LocalStorage。
 
+**在线体验**：https://markdown-notes-nine.vercel.app/
+
 ## 特性
 
 - **实时预览** — 左编辑右预览，`useDeferredValue` 保证大文档下输入跟手
