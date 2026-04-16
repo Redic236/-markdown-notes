@@ -1,4 +1,5 @@
 import { useNotes } from '../../hooks/useNotes';
+import { exportAsMarkdown } from '../../utils/export';
 import { TagInput } from './TagInput';
 
 export function Editor() {
@@ -32,6 +33,14 @@ export function Editor() {
         className="flex-1 w-full p-3 text-sm font-mono resize-none focus:outline-none"
         spellCheck={false}
       />
+      <div className="flex justify-end px-3 py-1.5 border-t border-gray-200">
+        <button
+          onClick={() => exportAsMarkdown(currentNote)}
+          className="text-xs text-blue-600 hover:text-blue-800"
+        >
+          导出 .md
+        </button>
+      </div>
     </div>
   );
 }

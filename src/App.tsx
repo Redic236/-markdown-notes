@@ -6,18 +6,27 @@ import { Preview } from './components/Preview/Preview';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { TagBar } from './components/TagBar/TagBar';
 import { useNotes } from './hooks/useNotes';
+import { exportAllAsJson } from './utils/export';
 
 type MobileTab = 'notes' | 'preview';
 
 export default function App() {
-  const { createNote } = useNotes();
+  const { createNote, state } = useNotes();
   const [mobileTab, setMobileTab] = useState<MobileTab>('notes');
 
   return (
     <div className="h-screen flex flex-col bg-gray-50">
       <header className="flex items-center justify-between px-4 py-2 border-b border-gray-200 bg-white">
         <h1 className="text-base md:text-lg font-semibold">Markdown 笔记</h1>
-        <Button onClick={createNote}>+ 新建</Button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => exportAllAsJson(state.notes)}
+            className="text-xs text-gray-500 hover:text-gray-700"
+          >
+            备份 JSON
+          </button>
+          <Button onClick={createNote}>+ 新建</Button>
+        </div>
       </header>
 
       {/* 移动端 Tab 切换（md 以下显示） */}
