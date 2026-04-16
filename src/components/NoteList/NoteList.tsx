@@ -2,13 +2,24 @@ import { useEffect, useState } from 'react';
 import { useNoteActions, useNoteState, useNoteUi } from '../../hooks/useNotes';
 import type { Note } from '../../types';
 import { ConfirmDialog } from '../common/ConfirmDialog';
+import { toastWithAction } from '../common/Toast';
 import { NoteItem } from './NoteItem';
 
 export function NoteList() {
   const { filteredNotes, currentNote } = useNoteState();
   const { searchTerm } = useNoteUi();
-  const { selectNote, deleteNote } = useNoteActions();
+  const { selectNote, deleteNote, restoreNote } = useNoteActions();
   const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
+
+  const doDelete = (note: Note) => {
+    deleteNote(note.id);
+    toastWithAction(
+      `已删除「${(note.title || '无标题笔记').slice(0, 20)}」`,
+      '撤销',
+      () => restoreNote(note),
+      6000,
+    );
+  };
 
   // 列表范围的键盘导航：上下切换、Enter 打开、Delete 删除
   useEffect(() => {
@@ -61,11 +72,11 @@ export function NoteList() {
       <ConfirmDialog
         open={pendingDelete !== null}
         title="删除笔记？"
-        description={`「${(pendingDelete?.title || '无标题笔记').slice(0, 40)}」将被删除。`}
+        description={`「${(pendingDelete?.title || '无标题笔记').slice(0, 40)}」将被删除，可在通知中撤销。`}
         confirmText="删除"
         danger
         onConfirm={() => {
-          if (pendingDelete) deleteNote(pendingDelete.id);
+          if (pendingDelete) doDelete(pendingDelete);
           setPendingDelete(null);
         }}
         onCancel={() => setPendingDelete(null)}
